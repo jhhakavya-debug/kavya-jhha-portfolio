@@ -1,0 +1,2938 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>The First Conversation · Kavya Jhha</title>
+<style>
+/* ---------------------------------------------------------------------------
+   PLACEHOLDER VISUAL DESIGN — deliberately plain.
+   Final creative direction comes from Kavya later. Nothing here is precious.
+   Rules that must survive any redesign:
+     - no hover-dependent anything (touch devices have no hover)
+     - min 44px touch targets
+     - works light and dark
+     - no horizontal scroll at any width
+--------------------------------------------------------------------------- */
+:root{
+  --bg:#fbfaf8; --fg:#17171a; --muted:#6b6b73; --line:#e4e2dd;
+  --bubble-them:#f1efea; --bubble-me:#17171a; --bubble-me-fg:#fbfaf8;
+  --accent:#17171a; --chip:#ffffff;
+  --maxw:720px;
+}
+@media (prefers-color-scheme:dark){
+  :root{
+    --bg:#0e0e10; --fg:#eceaf0; --muted:#9b9ba4; --line:#2a2a30;
+    --bubble-them:#1b1b20; --bubble-me:#eceaf0; --bubble-me-fg:#0e0e10;
+    --accent:#eceaf0; --chip:#17171c;
+  }
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--bg); color:var(--fg);
+  font:16px/1.6 ui-sans-serif,-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,Helvetica,Arial,sans-serif;
+  -webkit-font-smoothing:antialiased; overflow-x:hidden;
+}
+
+/* ---------- Landing ---------- */
+#landing{
+  min-height:100svh; display:flex; flex-direction:column;
+  align-items:flex-start; justify-content:center;
+  padding:clamp(28px,7vw,88px); max-width:var(--maxw); margin:0 auto;
+}
+.rule{width:40px; height:2px; background:var(--fg); opacity:.85; margin-bottom:clamp(20px,4vw,30px)}
+#landing h1{
+  font-size:clamp(2.5rem,10.5vw,4.4rem); line-height:.94; letter-spacing:-.045em;
+  font-weight:500; margin:0;
+}
+.tagline{
+  font-size:clamp(1.2rem,4.6vw,1.7rem); line-height:1.25; letter-spacing:-.02em;
+  font-weight:400; color:var(--fg); margin:clamp(16px,3vw,22px) 0 0; max-width:17ch;
+}
+.blurb{
+  font-size:clamp(.94rem,2.4vw,1.02rem); line-height:1.6; color:var(--muted);
+  margin:14px 0 0; max-width:50ch;
+}
+.blurb + .blurb{margin-top:10px}
+.actions{display:flex; flex-wrap:wrap; gap:10px; margin-top:clamp(26px,5vw,38px)}
+.cta{
+  display:inline-flex; align-items:center; gap:.6em;
+  min-height:52px; padding:14px 26px; border-radius:999px;
+  background:var(--accent); color:var(--bg);
+  border:0; font:inherit; font-size:1.02rem; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.cta:active{transform:translateY(1px)}
+.ghost{
+  min-height:52px; padding:14px 22px; border-radius:999px;
+  background:transparent; color:var(--fg); border:1px solid var(--line);
+  font:inherit; font-size:1.02rem; cursor:pointer; -webkit-tap-highlight-color:transparent;
+}
+.ghost:active{background:var(--bubble-them)}
+.sig{
+  margin:clamp(34px,7vw,56px) 0 0; font-size:.82rem; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--muted);
+}
+
+/* ---------- Chat ---------- */
+#chat{display:none; min-height:100svh; flex-direction:column; max-width:var(--maxw); margin:0 auto; width:100%}
+#chat.on{display:flex}
+#top{
+  position:sticky; top:0; z-index:5; background:var(--bg);
+  border-bottom:1px solid var(--line);
+  padding:14px clamp(16px,5vw,32px); display:flex; align-items:center; gap:12px;
+}
+#top .who{font-weight:500; letter-spacing:-.01em; display:flex; flex-direction:column; line-height:1.25}
+#top .who span{color:var(--muted); font-size:.74rem; letter-spacing:.1em; text-transform:uppercase}
+.topbtn{
+  min-height:40px; padding:8px 14px; border-radius:999px;
+  background:transparent; color:var(--muted); border:1px solid var(--line);
+  font:inherit; font-size:.84rem; cursor:pointer; -webkit-tap-highlight-color:transparent;
+  white-space:nowrap;
+}
+.topbtn:active{background:var(--bubble-them)}
+#whatis2{margin-left:auto}
+@media (max-width:420px){ #restart{display:none} }
+
+#log{flex:1; padding:24px clamp(16px,5vw,32px) 8px; display:flex; flex-direction:column; gap:14px}
+.turn{display:flex; flex-direction:column; gap:8px; animation:rise .32s ease both}
+@keyframes rise{from{opacity:0; transform:translateY(8px)}to{opacity:1; transform:none}}
+.bubble{
+  max-width:88%; padding:15px 19px; border-radius:20px;
+  background:var(--bubble-them); border-bottom-left-radius:6px;
+  overflow-wrap:break-word;
+}
+.bubble p{margin:0}
+.bubble p + p{margin-top:.85em}
+.me{align-self:flex-end; align-items:flex-end}
+.me .bubble{
+  background:var(--bubble-me); color:var(--bubble-me-fg);
+  border-bottom-left-radius:20px; border-bottom-right-radius:6px;
+}
+.typing{display:flex; gap:5px; padding:17px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);opacity:.5;animation:blink 1.3s infinite}
+.typing i:nth-child(2){animation-delay:.18s}
+.typing i:nth-child(3){animation-delay:.36s}
+@keyframes blink{0%,60%,100%{opacity:.25}30%{opacity:.85}}
+
+/* ---------- Suggestion chips ---------- */
+#chips{
+  display:flex; flex-wrap:wrap; gap:8px;
+  padding:4px clamp(16px,5vw,32px) 12px;
+}
+.chip{
+  min-height:44px; padding:10px 15px; border-radius:999px;
+  background:var(--chip); border:1px solid var(--line); color:var(--fg);
+  font:inherit; font-size:.9rem; text-align:left; cursor:pointer; line-height:1.3;
+  -webkit-tap-highlight-color:transparent;
+}
+.chip:active{background:var(--bubble-them)}
+
+/* ---------- Suggested-questions toggle ---------- */
+#prompts{
+  display:none; align-self:flex-start; margin:0 clamp(16px,5vw,32px) 10px;
+  min-height:40px; padding:8px 0; background:transparent; border:0;
+  color:var(--muted); font:inherit; font-size:.84rem; cursor:pointer;
+  text-decoration:underline; text-underline-offset:4px;
+  -webkit-tap-highlight-color:transparent;
+}
+#chat.on #prompts{display:block}
+#prompts:active{color:var(--fg)}
+
+/* ---------- Composer ---------- */
+#bar{
+  position:sticky; bottom:0; background:var(--bg); border-top:1px solid var(--line);
+  padding:12px clamp(16px,5vw,32px) calc(12px + env(safe-area-inset-bottom));
+  display:flex; gap:10px; align-items:flex-end;
+}
+#q{
+  flex:1; resize:none; min-height:46px; max-height:140px; padding:12px 16px;
+  border-radius:22px; border:1px solid var(--line); background:var(--chip);
+  color:var(--fg); font:inherit; line-height:1.4;
+}
+#q:focus{outline:2px solid var(--fg); outline-offset:-1px}
+#send{
+  min-width:46px; min-height:46px; border-radius:50%; border:0;
+  background:var(--accent); color:var(--bg); font-size:1.1rem; cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+#send:disabled{opacity:.35}
+#note{
+  text-align:center; color:var(--muted); font-size:.72rem;
+  padding:0 16px calc(10px + env(safe-area-inset-bottom));
+  background:var(--bg);
+}
+
+/* ---------- "What is this?" card ---------- */
+#veil{
+  position:fixed; inset:0; z-index:50; display:none;
+  align-items:center; justify-content:center; padding:clamp(18px,5vw,40px);
+  background:rgba(14,14,16,.42); backdrop-filter:blur(3px);
+  -webkit-backdrop-filter:blur(3px);
+}
+#veil.on{display:flex; animation:fade .22s ease both}
+@keyframes fade{from{opacity:0}to{opacity:1}}
+#card{
+  position:relative; width:100%; max-width:480px;
+  background:var(--bg); color:var(--fg);
+  border:1px solid var(--line); border-radius:18px;
+  padding:clamp(26px,5vw,36px); animation:pop .26s cubic-bezier(.2,.8,.3,1) both;
+  box-shadow:0 24px 60px rgba(0,0,0,.22);
+}
+@keyframes pop{from{opacity:0; transform:translateY(12px) scale(.985)}to{opacity:1; transform:none}}
+#card .eyebrow{
+  font-size:.72rem; letter-spacing:.14em; text-transform:uppercase;
+  color:var(--muted); margin:0 0 14px;
+}
+#card p.body{margin:0; font-size:1rem; line-height:1.62}
+#card p.body + p.body{margin-top:12px}
+#close{
+  position:absolute; top:10px; right:10px;
+  width:44px; height:44px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  background:transparent; border:0; cursor:pointer; color:var(--muted);
+  font-size:1.35rem; line-height:1; -webkit-tap-highlight-color:transparent;
+}
+#close:active{background:var(--bubble-them)}
+:root{--yellow:#ffe318;--bg:#fff;--fg:#101010;--muted:#545454;--line:#d5d5d5;--bubble-them:#f3f3f3;--bubble-me:#101010;--bubble-me-fg:white;--accent:var(--yellow);--chip:white;--maxw:860px;--copy:clamp(1.125rem,1.81vw,1.5625rem)}
+body{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif}
+body:has(#chat:not(.on)){background:#101010}
+#landing{color:white;max-width:1242px;width:90%;padding:clamp(56px,8vw,120px) 0;display:grid;grid-template-columns:1.06fr 1fr;column-gap:5%;align-content:center;align-items:start}
+#landing h1{grid-column:1;grid-row:2/6;font-size:min(6.65vw,92px);letter-spacing:-.062em;line-height:.98;font-weight:700}
+#landing h1 span{color:var(--yellow)}
+.rule{grid-column:1;grid-row:1;height:5px;width:57px;background:var(--yellow);opacity:1;margin-bottom:24px}
+.tagline,.blurb,.actions{grid-column:2}
+.tagline{grid-row:2;font-weight:700;font-size:clamp(26px,2.45vw,34px);letter-spacing:-.04em;line-height:1.12;max-width:100%;margin:0;color:white}
+.blurb{font:400 var(--copy)/1.36 "Helvetica Neue",Helvetica,Arial,sans-serif;letter-spacing:-.019em;color:#dadada;text-wrap:pretty;margin-top:22px}
+.actions{margin-top:30px}
+.cta,.ghost{font-weight:600;letter-spacing:-.016em;padding:13px 21px}
+.cta,#send{color:#101010}
+.cta span{display:none}
+.ghost{border-color:#666;color:white}
+.ghost:active,.ghost:hover{background:#282828}
+.sig{grid-column:1;grid-row:5;margin:0;align-self:end;color:#bbb;font-weight:500}
+#top .who{font-size:20px;font-weight:700;letter-spacing:-.04em}
+#top .who span{font-size:12px;font-weight:400;letter-spacing:0;text-transform:none}
+.topbtn,#prompts{min-height:44px;font-weight:500}
+.bubble{font-size:var(--copy);line-height:1.4;letter-spacing:-.019em}
+#bar{align-items:center}
+#q{min-width:0;font-size:17px}
+#send{font-weight:700;font-size:23px}
+.chip:hover,.chip:focus-visible{border-color:var(--fg);box-shadow:none}
+#note{font-size:13px}
+#card{max-height:90svh;overflow:auto}
+button:focus-visible,#q:focus{outline:3px solid var(--yellow);outline-offset:2px}
+@media(prefers-color-scheme:dark){:root{--bg:#101010;--fg:white;--muted:#bbb;--line:#444;--bubble-them:#252525;--bubble-me:#fff;--bubble-me-fg:#101010;--chip:#181818}}
+@media(max-width:900px){#landing{display:flex;max-width:620px;width:88%}#landing h1{font-size:min(13vw,82px)}.tagline{margin-top:32px}.sig{align-self:flex-start;margin-top:40px}.blurb{line-height:1.45}.actions{gap:12px}}
+@media(max-width:520px){#top{flex-wrap:wrap;gap:6px;padding:12px 14px}#top .who{font-size:17px}.topbtn{font-size:13px;padding:8px 11px}#restart{display:block}.actions{width:100%}.cta,.ghost{width:100%;justify-content:center}.bubble{max-width:94%;line-height:1.45}}
+@media(prefers-reduced-motion:reduce){.turn,#veil.on,#card,.typing i{animation:none}}
+#top{flex-wrap:wrap}@media(max-width:650px){#top a{width:100%}}</style>
+<!-- Built 2026-12-20 by build.py — single self-contained file. Edit build/answers.js and re-run build.py, never this file. -->
+<meta name="robots" content="noindex,nofollow"></head>
+<body>
+
+<section id="landing">
+  <div class="rule" aria-hidden="true"></div>
+  <h1>The First<br><span>Conversation</span></h1>
+  <p class="tagline">Get to know me before we meet.</p>
+  <p class="blurb">I built this so you can ask me about my work, how I think, the decisions I've made or anything you're curious about.</p>
+  <p class="blurb">It's a way to have the conversation without waiting for one.</p>
+  <div class="actions">
+    <button class="cta" id="start" type="button">Start the conversation <span aria-hidden="true">↗</span></button>
+    <button class="ghost" id="whatis" type="button">What is this?</button>
+  </div>
+  
+</section>
+
+<main id="chat">
+  <header id="top"><a href="index.html#conversation" style="color:inherit;font-size:15px;font-weight:600;text-decoration:none;display:flex;align-items:center;min-height:44px">Back to portfolio</a>
+    <div class="who">Kavya Jhha<span>The First Conversation</span></div>
+    <button id="whatis2" type="button" class="topbtn">What is this?</button>
+    <button id="restart" type="button" class="topbtn">Restart</button>
+  </header>
+
+  <div id="log" aria-live="polite"></div>
+  <div id="chips"></div>
+  <button id="prompts" type="button" aria-expanded="false">Suggested questions</button>
+
+  <div id="bar">
+    <textarea id="q" rows="1" placeholder="Ask me anything…" autocomplete="off"></textarea>
+    <button id="send" type="button" aria-label="Send">↑</button>
+  </div>
+  <div id="note">Built from Kavya's own words. Written in advance, not generated live.</div>
+</main>
+
+<div id="veil" role="dialog" aria-modal="true" aria-labelledby="cardlabel">
+  <div id="card">
+    <button id="close" type="button" aria-label="Close">&#10005;</button>
+    <p class="eyebrow" id="cardlabel">What is this?</p>
+    <div id="cardbody"></div>
+  </div>
+</div>
+
+<script>
+/* ---- answers.js (inlined by build.py) ---- */
+/* ============================================================================
+   BEFORE WE TALK — ANSWER LIBRARY
+   ----------------------------------------------------------------------------
+   This is the ONLY file you need to edit to add or change answers.
+   No coding knowledge required. Follow the shape of the existing entries.
+
+   Each answer has:
+     id        a short unique name, no spaces           e.g. "mkt_leads_flat"
+     cat       one of: marketing, business, execution, leadership, personal
+     status    "approved" (Kavya cleared the wording) or "draft" (not yet)
+     q         the main question, written the natural way someone would ask it
+     alts      [] other ways people might ask the same thing — ADD FREELY,
+               more variations = better matching. Typos are handled already.
+     a         []  the answer, as an array. Each item = one chat bubble.
+     follows   [] suggested follow-up question ids (must exist in this file)
+
+   RULES BAKED IN (do not break them when editing):
+     - Never state a compensation figure, past or future.
+     - One pipeline number only: ₹200cr+, FY25-26, always with the period.
+     - No conversion percentages.
+     - No client names (Amazon/Flipkart/Pfizer etc. stay out).
+     - No company-revenue claims.
+   ========================================================================== */
+
+const LIBRARY = [
+
+/* ---------------------------------------------------------------- MARKETING */
+{
+  id: "mkt_leads_flat",
+  cat: "marketing",
+  status: "approved",
+  q: "Our leads have doubled, but revenue hasn't moved. Where would you look first?",
+  alts: [
+    "more leads but same revenue", "lead volume up sales flat",
+    "why aren't our leads converting", "we're generating more leads but nothing is closing",
+    "traffic and leads are up revenue isn't", "leads increased revenue didn't",
+    "what would you do if leads doubled but no revenue", "diagnose flat revenue"
+  ],
+  a: [
+    "My first reaction would be: has something actually gone wrong, or are we expecting revenue too soon?",
+    "If we're selling enterprise solutions with a 6 to 18 month cycle, leads doubling last quarter may not show up in revenue yet. So I'd establish whether this is a conversion problem or a timing gap.",
+    "Then I'd ask what caused the increase. More paid spend, a campaign, a new segment, a change in lead-gen strategy? That gives me a starting point.",
+    "From there, the CRM. Lead quality, average deal size, how leads move through each stage. Are we attracting the right companies and decision-makers? Or generating twice the volume at half the deal value?",
+    "CRM tells me where something is happening. Conversations tell me why. So I'd talk to sales too.",
+    "I wouldn't immediately conclude marketing is failing. Because doubling the wrong leads just means you've become twice as good at attracting people who won't buy."
+  ],
+  follows: ["mkt_first_seven_days", "mkt_sales_disagrees", "biz_brand_vs_performance"]
+},
+{
+  id: "mkt_no_budget",
+  cat: "marketing",
+  status: "draft",
+  q: "How would you market a product with almost no budget?",
+  alts: [
+    "no budget marketing", "zero budget growth", "we can't afford ads",
+    "marketing on a shoestring", "what would you do with no money",
+    "cheap marketing ideas", "bootstrap marketing", "low budget b2b marketing"
+  ],
+  a: [
+    "I'd stop thinking about channels and start with who actually buys and why. No budget means no room to be wrong, so the targeting has to be narrow before anything else.",
+    "Then I'd look at what the company already has that it isn't using. Existing customers who'd talk. A founder with a point of view and no outlet. Technical people who know things the market doesn't. Most B2B companies are sitting on content they've never packaged.",
+    "After that, the cheapest route is usually earned rather than paid. Search, the places your buyers already read, and giving sales material that does the arguing for them.",
+    "What I wouldn't do is spread a small budget thin across five channels so it looks like we're doing marketing. That's how small budgets disappear without teaching you anything."
+  ],
+  follows: ["biz_activity_vs_progress", "mkt_first_seven_days"]
+},
+{
+  id: "mkt_first_seven_days",
+  cat: "marketing",
+  status: "draft",
+  q: "What would you do in your first seven days?",
+  alts: [
+    "first week on the job", "first 30 days", "first 90 days plan",
+    "what is your process", "whats your process", "walk me through your thinking",
+    "how do you think", "how do you solve problems", "where would you start",
+    "what would you fix first",
+    "what would you do when you join", "how do you start a new role",
+    "first thing you'd do", "onboarding plan"
+  ],
+  a: [
+    "Talk to people before touching anything. Sales first, because they're closest to the buyer. Then whoever handles delivery, because they know what customers actually complain about afterwards.",
+    "In parallel, look at the data that already exists. The CRM, what's in the pipeline, where enquiries come from, what closes and what doesn't.",
+    "What I'm trying to work out in week one isn't what to launch. It's which problem I actually have. Marketing, positioning, product or sales process all look similar from the outside, and they need completely different responses.",
+    "I'd rather spend the first few weeks understanding the business than start running campaigns to show activity."
+  ],
+  follows: ["biz_hired_too_late", "mkt_marketing_or_product"]
+},
+{
+  id: "mkt_marketing_or_product",
+  cat: "marketing",
+  status: "draft",
+  q: "How would you know whether we have a marketing problem or a product problem?",
+  alts: [
+    "is it marketing or product", "how do you tell the difference between a marketing and product problem",
+    "marketing problem vs product problem", "what if the product is the issue",
+    "how do you diagnose the real problem"
+  ],
+  a: [
+    "I'd look at where people stop.",
+    "If they're not arriving at all, that's reach or positioning. If they arrive, understand what we do, and still don't enquire, that's usually positioning or pricing. If they enquire, go deep with sales and then don't buy, that's where it starts looking like product, or like we're talking to the wrong buyer.",
+    "The one I'd check early is whether people who do buy stay happy. If acquisition works and retention doesn't, more marketing just fills a leaking bucket faster.",
+    "And I'd ask sales what they lose on. They usually know before anyone's measured it."
+  ],
+  follows: ["mkt_leads_flat", "biz_hired_too_late"]
+},
+{
+  id: "mkt_repositioning",
+  cat: "marketing",
+  status: "draft",
+  q: "Tell me about a repositioning you've done.",
+  alts: [
+    "biggest project you've worked on", "walk me through a campaign you led end to end",
+    "what's your best work", "tell me about armstrong", "tell me about armstrong dematic", "rebranding experience",
+    "tell me about a brand you built", "what are you most proud of",
+    "can i see your work", "what have you built", "show me your work"
+  ],
+  a: [
+    "Armstrong Dematic. They had serious technical capability in end-to-end warehouse automation and robotics, and the market still had them filed as a conveyor manufacturer. An identity from twenty years earlier.",
+    "That wasn't an awareness problem. People knew exactly who they were, they knew them as the wrong thing. And a buyer making a hundred-crore robotics decision doesn't shortlist a conveyor supplier, so the brand was disqualifying us before anyone saw a pitch.",
+    "I ran positioning workshops with the Chairman and leadership to get the vision and the domain knowledge out of their heads, then owned the structuring and execution from there. Conveyor manufacturer to end-to-end material handling solutions provider, built on three pillars: global technology leadership, deep domain expertise, large-scale execution.",
+    "Then it had to show up everywhere. I built the website end to end, rebuilt every deck and catalogue, and made sector-specific messaging, because a pharma buyer and an ecommerce buyer have nothing in common in what worries them.",
+    "The part I'd point to is sales enablement. Enterprise buyers weren't doubting our price, they were doubting our capability. So every sales manager walked in carrying proof of what customers had actually achieved. I wasn't in the room, but my argument was."
+  ],
+  follows: ["mkt_armstrong_results", "exec_mb_shuttle", "mkt_abm"]
+},
+{
+  id: "mkt_armstrong_results",
+  cat: "marketing",
+  status: "draft",
+  q: "What results did that actually produce?",
+  alts: [
+    "what were the numbers", "did it work", "what was the impact",
+    "how do you measure that", "what did the repositioning achieve",
+    "show me results", "what's your biggest achievement", "biggest win",
+    "prove it", "what results have you got", "back that up"
+  ],
+  a: [
+    "There was no marketing function at Armstrong Dematic before me. No CRM, no qualification framework, nothing to benchmark against. So I'm not going to claim I grew a number. I built the thing that made the number exist.",
+    "The MQL criteria weren't mine either. The Chairman and Executive Director set them, and marketing worked inside that. You don't hand that authority to the person being measured by it, or they'd write themselves an easy pass.",
+    "Three gates: does the company fit, does the person actually have influence over the purchase, and is there a real project behind the enquiry. Someone downloading a brochure didn't count.",
+    "In FY25-26 that framework produced over ₹200 crore of marketing-sourced qualified pipeline."
+  ],
+  follows: ["mkt_how_much_converted", "mkt_attribution", "mkt_repositioning"]
+},
+{
+  id: "mkt_how_much_converted",
+  cat: "marketing",
+  status: "approved",
+  q: "How much of that pipeline converted?",
+  alts: [
+    "what closed", "how much became revenue", "what was the conversion rate",
+    "how much of the 200 crore converted", "did any of it close", "closed won numbers"
+  ],
+  a: [
+    "I'm not going to quote closed-won figures. Those were confidential to Armstrong Dematic and I don't have them in front of me.",
+    "What I can tell you is the shape of it. These were fifty to hundred crore automation projects on long cycles, so conversion played out over years, not quarters.",
+    "Happy to go into how we tracked it, if that's useful. That part's mine to talk about."
+  ],
+  follows: ["mkt_attribution", "mkt_armstrong_results"]
+},
+{
+  id: "mkt_attribution",
+  cat: "marketing",
+  status: "draft",
+  q: "How did you measure attribution?",
+  alts: [
+    "how did you track it", "how do you attribute revenue to marketing",
+    "how do you prove marketing worked", "what tools did you use", "salesforce"
+  ],
+  a: [
+    "Salesforce. Lead, MQL, sales-accepted, opportunity, closed-won, with conversion tracked at each stage.",
+    "What I owned was the top of that funnel. Lead quality and volume, source-wise attribution, whether enquiries matched the segments we were targeting.",
+    "I'll be honest about the limit: closed revenue was tracked at an organisational level, not campaign by campaign. So I can tell you what marketing sourced. I can't give you a per-campaign revenue number, and I'd rather say that than invent one."
+  ],
+  follows: ["biz_brand_vs_performance", "mkt_how_much_converted"]
+},
+/* ---- Numbers from Kavya's CV. She approved stating them. She has NOT
+   approved defending the methodology behind them, so every "how did you
+   calculate that" style follow-up is guarded and goes to her email. ---- */
+{
+  id: "mkt_linkedin",
+  cat: "marketing",
+  status: "approved",
+  q: "What did you do on LinkedIn?",
+  alts: [
+    "have you grown a social channel", "social media experience", "do you do linkedin",
+    "how big is your audience", "have you built a following", "organic social",
+    "what about social media", "did you grow an audience", "linkedin strategy",
+    "how many followers", "what impressions did you get", "distribution channel"
+  ],
+  a: [
+    "At Armstrong Dematic I scaled LinkedIn into a storytelling and distribution channel, single-handedly. The audience went from 3K to 95K+ organically, generating 9.3 million plus impressions.",
+    "What made it work was treating it as a place to tell the story rather than a place to post company updates. In an industry where most competitors were publishing product photographs, that was a gap worth taking."
+  ],
+  follows: ["mkt_content", "mkt_channels", "mkt_brand_building"]
+},
+{
+  id: "mkt_numbers",
+  cat: "marketing",
+  status: "approved",
+  q: "What numbers can you point to?",
+  alts: [
+    "what have you actually achieved", "give me your numbers", "what are your results",
+    "what metrics have you hit", "what's your track record", "quantify your impact",
+    "what did you deliver", "any hard numbers", "what moved because of you",
+    "market penetration", "did you reduce cac", "what was your cac impact"
+  ],
+  a: [
+    "At Armstrong Dematic: over ₹200 crore of marketing-sourced qualified pipeline in FY25-26, against criteria the Chairman and Executive Director set rather than marketing.",
+    "Industry-specific positioning and value propositions that contributed to 28% market penetration. Messaging frameworks and centralised asset libraries that brought CAC down 23%.",
+    "55+ keywords on Google page one and organic traffic up 40%. LinkedIn from 3K to 95K+ with 9.3 million plus impressions. 15+ domestic and international events, 58% higher footfall, and 55% of attendees converting into qualified leads.",
+    "30+ case studies and 150+ sales enablement assets, so every sales manager walked into a room carrying proof.",
+    "As Marketing Executive before that: built the digital marketing foundation from scratch, 125% higher user engagement and 35% growth in inbound leads.",
+    "If you want the working behind any one of those, email me at jhhakavya@gmail.com. I'd rather talk it through properly than paste a number at you."
+  ],
+  follows: ["mkt_armstrong_results", "mkt_linkedin", "mkt_attribution"]
+},
+{
+  id: "mkt_crm",
+  cat: "marketing",
+  status: "approved",
+  q: "What CRM have you used?",
+  alts: [
+    "what crm did you use", "which crm do you know", "do you use hubspot",
+    "crm experience", "have you worked in a crm", "what do you use for lead tracking",
+    "do you know salesforce"
+  ],
+  a: [
+    "Primarily HubSpot, for lead tracking, understanding the pipeline and supporting marketing to sales alignment. I've also worked in Salesforce.",
+    "A lot of that work was done alongside the sales team rather than from a dashboard, understanding lead quality and how campaigns were actually performing once leads reached them."
+  ],
+  follows: ["mkt_working_with_sales", "mkt_attribution", "exec_tools"]
+},
+{
+  id: "mkt_working_with_sales",
+  cat: "marketing",
+  status: "approved",
+  q: "How do you work with sales?",
+  alts: [
+    "how do you work with the sales team", "marketing and sales relationship",
+    "how close are you to sales", "do you talk to sales",
+    "how do you support sales", "sales collaboration"
+  ],
+  a: [
+    "Closely, because a lot of my work has sat at the intersection of marketing and business development.",
+    "I try to understand what sales is hearing from prospects, what objections keep coming up and what they actually need to move a conversation forward. That feeds the campaigns, the case studies, the presentations and the enablement material.",
+    "I see sales as a feedback loop for marketing, not just the team that receives marketing's leads."
+  ],
+  follows: ["mkt_sales_enablement", "mkt_sales_disagrees", "exec_cross_team"]
+},
+{
+  id: "mkt_abm",
+  cat: "marketing",
+  status: "draft",
+  q: "Have you run ABM?",
+  alts: [
+    "account based marketing experience", "abm campaigns", "how do you do abm",
+    "enterprise marketing experience", "how do you target enterprise accounts"
+  ],
+  a: [
+    "Yes. I ran a targeted ABM campaign at Armstrong Dematic aimed at three sectors: ecommerce, quick commerce and pharma. That was one campaign with a specific set of accounts, not a standing company-wide strategy, and those were the industries our buyers came from rather than industries I worked inside.",
+    "Account selection was done with sales rather than at them, which I think is the part people skip.",
+    "The messaging was built per sector. What worries a supply chain lead at an ecommerce company has nothing in common with what worries procurement at a pharma company, so one narrative for both would have been wasted effort.",
+    "The shift I'd point to is going from cold outreach to inbound interest from the kind of accounts we'd been targeting. I wouldn't claim the campaign on its own closed the large deals that followed. Enterprise decisions that size have too many inputs for that to be honest."
+  ],
+  follows: ["mkt_repositioning", "mkt_attribution"]
+},
+{
+  id: "mkt_seo",
+  cat: "marketing",
+  status: "draft",
+  q: "Give me an example where data changed a marketing decision.",
+  alts: [
+    "how do you use data", "data driven decision example", "tell me about your seo work",
+    "are you analytical", "example of using analytics", "how do you approach seo", "have you done seo", "do you do seo",
+    "are you good at seo", "seo experience"
+  ],
+  a: [
+    "SEO, mostly, because it's the one place you get told you're wrong quickly.",
+    "I was reviewing page-level performance rather than treating SEO as a one-time project. Organic sessions, bounce rates, rankings, conversion by page. What showed up was a set of high-intent solution pages getting impressions but almost no clicks.",
+    "So the fix wasn't more content. It was rewriting titles and descriptions for click-through, refreshing the pages with industry-specific language, fixing internal linking between solutions, industries and case studies, and consolidating pages that were competing with each other for the same term.",
+    "Several of those moved from page two to page one. Across the whole programme we ended up with 55+ keywords on page one and organic traffic up 40%.",
+    "The useful part wasn't the ranking, it was that the data told us the problem was conversion, not volume. We'd have spent months writing new pages otherwise."
+  ],
+  follows: ["biz_activity_vs_progress", "mkt_marketing_or_product"]
+},
+
+{
+  id: "mkt_channels",
+  cat: "marketing",
+  status: "draft",
+  q: "Which channels have you actually run?",
+  alts: [
+    "what channels do you know", "have you run paid ads", "do you do email marketing",
+    "have you done events", "do you handle social media", "have you done pr",
+    "have you run webinars", "which channels are you strongest in",
+    "are you a generalist", "what's your channel experience", "do you do performance marketing"
+  ],
+  a: [
+    "Hands on across all of them. Paid media, email, events, content, SEO, social, PR and webinars.",
+    "None of those are theoretical for me. I've planned them, run them and been responsible for whether they worked.",
+    "Where I'd say I'm strongest is connecting them to a larger GTM strategy rather than running each one as its own isolated activity. A channel that works in isolation but doesn't serve the strategy is just busy work."
+  ],
+  follows: ["mkt_abm", "mkt_seo", "biz_brand_vs_performance"]
+},
+{
+  id: "mkt_ai_search",
+  cat: "marketing",
+  status: "draft",
+  q: "How do buyers find vendors now that AI search is changing things?",
+  alts: [
+    "is seo dead", "how is ai changing search", "what about geo and aeo",
+    "does seo still matter", "how do you optimise for ai", "llm search",
+    "chatgpt is replacing google", "how do people discover brands now",
+    "future of seo", "answer engine optimisation"
+  ],
+  a: [
+    "Discovery is getting fragmented. Buyers aren't relying only on Google and vendor websites anymore. They're using AI tools to research the problem, compare solutions, shortlist vendors and sanity check what they've been told.",
+    "So being discoverable has to mean more than ranking. Website content, credible third party mentions, customer case studies, industry discussion, consistent positioning. All of it feeds how a brand gets understood and recommended.",
+    "I don't think traditional SEO is becoming irrelevant. I think it's expanding. The job has shifted from ranking for a keyword to building enough authority and relevance that your brand surfaces wherever the buyer happens to be looking."
+  ],
+  follows: ["mkt_seo", "personal_ai", "biz_brand_vs_performance"]
+},
+{
+  id: "mkt_restart_armstrong",
+  cat: "marketing",
+  status: "draft",
+  q: "If you restarted Armstrong Dematic from day one, what would you do differently?",
+  alts: [
+    "what would you do differently", "any regrets about armstrong", "armstrong dematic regrets",
+    "what would you change", "hindsight on your last role",
+    "would you do anything differently", "what did you learn from armstrong", "what did you learn at armstrong dematic"
+  ],
+  a: [
+    "I'd build a structured understanding of the customer journey much earlier, and connect marketing to sales outcomes sooner.",
+    "When you're building a function from scratch it's natural to start with brand, visibility and the digital foundations. That's genuinely what the business needed at that point.",
+    "But looking back I'd bring in customer segmentation, proper measurement frameworks and sales feedback loops earlier than I did. I'd also start building a library of customer stories and proof points from day one instead of assembling it later when sales needed it.",
+    "I don't think the original approach was wrong. With the experience I have now, I'd just lay some of those foundations sooner."
+  ],
+  follows: ["mkt_repositioning", "mkt_first_seven_days", "personal_weakness"]
+},
+{
+  id: "mkt_brand_building",
+  cat: "marketing",
+  status: "draft",
+  q: "How do you actually build a brand from nothing?",
+  alts: [
+    "how do you build a brand", "where do you start with branding",
+    "brand building process", "how do you create brand identity",
+    "we have no brand where do we start", "how do you build awareness from zero"
+  ],
+  a: [
+    "It starts with understanding the business properly. What it actually does well, who genuinely buys from it and why, and what the market currently believes about it. That last one matters more than people expect, because sometimes the problem isn't that nobody knows you, it's that they know you as the wrong thing.",
+    "Then positioning. What are we, who is it for, why should anyone care, and what are we deliberately not. A position that tries to include everyone usually convinces no one.",
+    "After that it becomes consistency. The website, the decks, the collateral, the campaigns, the way sales describes the company in a room. If those say different things, there's no brand, just assets.",
+    "I've done this twice now from close to nothing. Both times the slowest part wasn't producing the work. It was getting agreement on what the company actually stood for."
+  ],
+  follows: ["mkt_repositioning", "mkt_positioning", "mkt_no_budget"]
+},
+{
+  id: "mkt_positioning",
+  cat: "marketing",
+  status: "draft",
+  q: "How do you approach positioning?",
+  alts: [
+    "what is positioning to you", "how do you position a company",
+    "how do you find positioning", "we don't know how to describe ourselves",
+    "how do you decide messaging", "what's your positioning process"
+  ],
+  a: [
+    "I start by getting the knowledge out of the people who already have it. At Armstrong Dematic that meant running workshops with the Chairman and the leadership team to pull out the vision, the domain expertise and what they thought we were actually selling. The refining and structuring after that was mine.",
+    "I do that because positioning invented by marketing in isolation tends to be elegant and untrue. The people closest to the customers and the technology usually know the answer, they just haven't had to articulate it.",
+    "Then it has to be testable. Does it change how a buyer categorises us? Does sales find it easier to explain? Do inbound enquiries start arriving from the segments we meant to attract? If none of that moves, it's a nice sentence and nothing else."
+  ],
+  follows: ["mkt_repositioning", "mkt_brand_building", "mkt_marketing_or_product"]
+},
+{
+  id: "mkt_sales_enablement",
+  cat: "marketing",
+  status: "draft",
+  q: "What's your view on sales enablement?",
+  alts: [
+    "do you do sales enablement", 
+    "what collateral have you built", "sales decks and case studies",
+    "how do you help the sales team", "marketing and sales collaboration"
+  ],
+  a: [
+    "It's the part of marketing with the shortest distance to revenue, and it's usually the part that gets least attention.",
+    "At Armstrong Dematic the buyers weren't doubting our price, they were doubting our capability. So the job wasn't to make prettier decks. It was to put proof of what customers had actually achieved into the hands of every sales manager walking into a room.",
+    "I built it per sector rather than one version for everyone, because what worries a supply chain lead at an ecommerce company has nothing in common with what worries procurement at a pharma company. 30+ case studies and 150+ assets by the end.",
+    "I wasn't in those rooms. My argument was."
+  ],
+  follows: ["mkt_repositioning", "mkt_sales_disagrees", "mkt_abm"]
+},
+{
+  id: "mkt_content",
+  cat: "marketing",
+  status: "draft",
+  q: "How do you approach content?",
+  alts: [
+    "content strategy", "do you write", "how do you plan content",
+    "what makes good b2b content", "do you do copywriting",
+    "how much content should we produce", "content marketing approach"
+  ],
+  a: [
+    "Content is where the activity trap bites hardest. It's very easy to measure volume and very hard to measure whether any of it changed a buying decision.",
+    "So I start from what the buyer is actually trying to work out at each stage, and what they'd need to read to move. That's usually a much shorter list than a content calendar suggests.",
+    "I write as well as plan, which I think matters. It's hard to brief work properly if you've never had to make the argument yourself on a page.",
+    "And I'd rather publish fewer things that a buyer forwards to a colleague than hit a weekly quota nobody reads."
+  ],
+  follows: ["biz_activity_vs_progress", "mkt_seo", "mkt_no_budget"]
+},
+{
+  id: "mkt_metrics",
+  cat: "marketing",
+  status: "draft",
+  q: "What metrics do you actually care about?",
+  alts: [
+    "what kpis do you track", "how do you measure marketing",
+    "which numbers matter", "what do you report on",
+    "what metrics would you check", "how do you know it's working",
+    "vanity metrics"
+  ],
+  a: [
+    "The ones that tell me whether the business moved, and the ones that tell me early whether it's going to.",
+    "Late signals: qualified pipeline, what sales accepts, what converts to opportunity, deal size.",
+    "Early signals: whether enquiries are coming from the segments we targeted, whether inbound leads already understand what we do or need explaining from zero, branded search, win rate on deals where the buyer had heard of us before.",
+    "What I try not to report is anything that only proves marketing was busy. Impressions and output volume are easy to grow and tell you almost nothing."
+  ],
+  follows: ["biz_brand_vs_performance", "mkt_attribution", "biz_activity_vs_progress"]
+},
+{
+  id: "mkt_long_cycles",
+  cat: "marketing",
+  status: "draft",
+  q: "How do you market something with a very long sales cycle?",
+  alts: [
+    "enterprise sales cycle marketing", "long sales cycle",
+    "how do you handle slow deals", "big ticket purchases",
+    "how do you stay patient with results", "capex marketing"
+  ],
+  a: [
+    "You stop expecting the timeline to behave like a quarter and you plan for the lag.",
+    "At Armstrong Dematic these were fifty to hundred crore automation projects. Nobody signs that because of a campaign. The decision forms over months across several people, most of whom you never speak to.",
+    "That changes what marketing is for. Less about generating a response this week, more about being the company they already understand by the time the requirement appears.",
+    "The lag has an upside people miss. On the MB Shuttle, a long cycle was the only reason we survived launching the wrong product. The market hadn't caught up to our mistake yet, so we had a window to get in front of it."
+  ],
+  follows: ["exec_mb_shuttle", "biz_brand_vs_performance", "mkt_leads_flat"]
+},
+{
+  id: "mkt_lead_quality",
+  cat: "marketing",
+  status: "draft",
+  q: "What counts as a qualified lead?",
+  alts: [
+    "how do you define an mql", "what makes a lead qualified",
+    "lead qualification", "who decides what a good lead is",
+    "mql criteria", "how do you qualify leads"
+  ],
+  a: [
+    "It should be three things: does the company fit, does the person have real influence over the purchase, and is there an actual requirement behind the enquiry.",
+    "A brochure download is not a lead. Someone senior at a company in your target segment, with a live project, asking a specific question, is.",
+    "The part I'd push on is who writes the definition. At Armstrong Dematic the Chairman and Executive Director set it, not marketing. That's the right way round. You don't hand that authority to the person being measured by it, or they'll write themselves an easy pass."
+  ],
+  follows: ["mkt_leads_flat", "mkt_armstrong_results", "mkt_metrics"]
+},
+{
+  id: "mkt_events",
+  cat: "marketing",
+  status: "draft",
+  q: "Do events actually work?",
+  alts: [
+    "are exhibitions worth it", "should we do trade shows",
+    "event marketing", "conference budget", "do you do events",
+    "are webinars worth it", "is field marketing worth the money"
+  ],
+  a: [
+    "They work when you're clear about what you're buying. Reach, credibility in a room full of the right buyers, or a specific set of conversations. They stop working when they become something the company does every year because it always has.",
+    "I ran the full range at Armstrong Dematic, from large exhibition presence to smaller segment specific events. 15+ domestic and international, with 58% higher footfall and 55% of attendees converting into qualified leads.",
+    "The useful discipline is asking what the event was for, and then checking whether it's still doing that. We were spending ₹35-40 lakh on one show that was supposed to amplify reach and bring in big ticket projects. By 2024 it was doing neither, so I proposed splitting that budget across several smaller, more targeted events instead.",
+    "Something doesn't deserve a budget just because we've been doing it for years."
+  ],
+  follows: ["biz_activity_vs_progress", "lead_disagree", "mkt_channels"]
+},
+{
+  id: "mkt_competitor",
+  cat: "marketing",
+  status: "draft",
+  q: "How do you do competitor analysis?",
+  alts: [
+    "how do you track competitors", "competitive research",
+    "how do you benchmark against competition", "do you watch competitors",
+    "competitor positioning"
+  ],
+  a: [
+    "I look at how they position, where they show up, what they claim and what proof they offer. Semrush for the search side, and then their own material for the story they're telling.",
+    "The thing I'd now add, because I learned it the hard way, is to look forward rather than sideways. At Armstrong Dematic I was tracking what competitors had in the market. I wasn't tracking what they were about to launch.",
+    "For a product with an eighteen month sales cycle that's the wrong horizon. By the time a competitor's product is visible to me, my buyer has already been shown it."
+  ],
+  follows: ["exec_mb_shuttle", "personal_weakness", "mkt_ai_search"]
+},
+
+/* ----------------------------------------------------------------- BUSINESS */
+{
+  id: "biz_hired_too_late",
+  cat: "business",
+  status: "approved",
+  q: "What do most companies get wrong about hiring marketers?",
+  alts: [
+    "when should a company hire its first marketer", "why do marketing hires fail",
+    "what would you need from us to succeed", "can marketing fix our pipeline",
+    "unpopular opinion about marketing teams", "what do you need to do your job well"
+  ],
+  a: [
+    "Companies usually hire marketing after the pipeline's already slowed, and then expect one person to fix leads, brand and revenue at once. Some of that isn't marketing's to fix. If the positioning is unclear or the product isn't landing, campaigns just spend money faster.",
+    "So what I'd commit to is this: give me the first few weeks to work out which problem you actually have, and I'll tell you straight. If it's a marketing problem, I own the number. If it isn't, you'll know early enough to do something about it instead of finding out two quarters in."
+  ],
+  follows: ["mkt_marketing_or_product", "mkt_first_seven_days", "biz_activity_vs_progress"]
+},
+{
+  id: "biz_activity_vs_progress",
+  cat: "business",
+  status: "approved",
+  q: "How do you measure your own value as a marketer?",
+  alts: [
+    "how do you decide what not to do", "how do you prioritise", "do marketers do too much",
+    "what would you deprioritise", "how do you say no", "what's your unpopular opinion",
+    "what is india warehousing show", "tell me about the exhibition",
+    "why did you stop the exhibition", "what spend did you cut",
+    "what did the booth cost", "how much was the exhibition", "how big was the booth",
+    "have you ever killed a campaign", "tell me about a time you pushed back on spend"
+  ],
+  a: [
+    "I'm not going to produce volume to look busy. I'd rather name the three things that actually move the business this quarter, put my name on each one, and be judged on those. Fewer commitments, but hard ones. If they don't work, there's nowhere for me to hide behind a content calendar.",
+    "A real example: India Warehousing Show. We'd exhibited every year, and by 2024 we were still spending ₹35-40 lakh on a 20×10 metre booth, partly because it had become an annual fixture.",
+    "The event had one job: amplify brand reach and bring in big-ticket projects. By 2024 it wasn't doing either. The smaller leads it still produced, we were getting anyway through channels costing a fraction of that. So the spend had stopped matching its purpose, and the purpose was what justified the price.",
+    "I proposed splitting that budget across several smaller, segment-specific events instead. We got more out of it.",
+    "Something doesn't deserve a budget just because we've been doing it for years. It should keep earning its place."
+  ],
+  follows: ["lead_disagree", "biz_brand_vs_performance", "exec_mb_shuttle"]
+},
+{
+  id: "biz_brand_vs_performance",
+  cat: "business",
+  status: "approved",
+  q: "Brand or performance, where would you put the budget?",
+  alts: [
+    "is brand marketing measurable", "how do you justify brand spend",
+    "isn't brand just fluff", "how do you prove marketing roi", "what's your view on attribution",
+    "brand vs performance marketing", "is branding worth it"
+  ],
+  a: [
+    "I'm not arguing against measurement. I'm arguing that last-click attribution describes the paperwork of a decision, not the decision.",
+    "In B2B nobody spends crores off one ad. They heard about you, saw the work, asked someone, read the site. Then a requirement appeared and they enquired. The form fill gets the credit for months of that.",
+    "So measure it properly rather than not at all. Branded search volume. Direct traffic. How enquiries answer \"how did you hear about us\". Whether inbound leads arrive already knowing what we do, or need explaining from zero. Win rate and cycle length on deals where the buyer had heard of us before, versus cold.",
+    "If none of them move for two quarters, the brand spend isn't working and I'd say so."
+  ],
+  follows: ["mkt_attribution", "biz_activity_vs_progress"]
+},
+
+{
+  id: "biz_services_to_product",
+  cat: "business",
+  status: "draft",
+  q: "What's hard about moving from marketing services to marketing a product?",
+  alts: [
+    "services vs product marketing", "difference between product and services marketing",
+    "we're a services company building a product", "how do you market a product",
+    "product marketing vs services", "moving into product"
+  ],
+  a: [
+    "They're marketed quite differently, even though both need a strong value proposition underneath.",
+    "With services you're selling expertise, execution capability and trust. With a product you're also selling a repeatable solution, how usable it is, and the value it delivers at scale.",
+    "The hard part is making that shift clearly without losing the credibility the services business already earned. The two stories have to sit together rather than contradict each other.",
+    "It also forces marketing, sales and delivery to agree on what the company is actually promising. That conversation is usually overdue by the time anyone has it."
+  ],
+  follows: ["mkt_positioning", "biz_brief", "mkt_marketing_or_product"]
+},
+{
+  id: "biz_pricing",
+  cat: "business",
+  status: "approved",
+  q: "How do you think about pricing?",
+  alts: [
+    "pricing strategy", "have you worked on pricing", "do you set prices",
+    "how should we price this", "pricing experience", "what about pricing",
+    "how do you price a product"
+  ],
+  a: [
+    "I haven't owned pricing decisions, so I wouldn't claim expertise there.",
+    "I've worked on positioning, communicating value and GTM strategy, which sit right next to pricing and are affected by it. But the pricing itself hasn't been mine to decide.",
+    "What I do own is everything around it. Positioning, the value proposition, how the price gets justified to a buyer. That part I know well."
+  ],
+  follows: ["mkt_positioning", "biz_services_to_product", "personal_expertise"]
+},
+{
+  id: "biz_brief",
+  cat: "business",
+  status: "draft",
+  q: "What makes a good brief from a founder?",
+  alts: [
+    "what do you need from a founder", "how should i brief you",
+    "what makes a bad brief", "what do you need to get started",
+    "how do you like to receive work", "what information do you need",
+    "working with founders"
+  ],
+  a: [
+    "A good brief doesn't need to have the answers. It needs the problem, the objective, the audience and any real constraints.",
+    "I actually like working with an idea that hasn't been fully figured out. That's usually where marketing earns its place.",
+    "What makes a brief difficult is when the expected outcome isn't clear, when priorities keep moving without any context for why, or when the execution is already prescribed before we've agreed what problem we're solving.",
+    "I'd much rather be handed a clear problem than a detailed list of instructions."
+  ],
+  follows: ["biz_hired_too_late", "exec_no_data", "lead_disagree"]
+},
+{
+  id: "biz_what_marketing_owns",
+  cat: "business",
+  status: "draft",
+  q: "What should marketing actually be responsible for?",
+  alts: [
+    "what is marketing's job", "what should marketing own", "what is gtm",
+    "what does go to market mean", "what do you think about marketing",
+    "whats wrong with marketing today",
+    "where does marketing stop", "marketing vs sales responsibility",
+    "what are you accountable for", "what would you own"
+  ],
+  a: [
+    "Sourcing and qualifying the demand, and owning what the market believes about the company. Those two.",
+    "I don't think marketing should claim the close. Sales closes. But marketing owns the narrative that conversation happens inside, which is a bigger claim than it sounds.",
+    "What I'd push back on is marketing being handed accountability for revenue without any influence over the product, the pricing or the sales process. If I own the number, I need some say in the things that move it."
+  ],
+  follows: ["biz_hired_too_late", "mkt_metrics", "mkt_sales_enablement"]
+},
+{
+  id: "biz_icp",
+  cat: "business",
+  status: "draft",
+  q: "How do you work out who you're actually selling to?",
+  alts: [
+    "how do you define icp", "ideal customer profile", "target audience",
+    "who should we target", "how do you segment customers",
+    "customer segmentation", "how do you find your audience"
+  ],
+  a: [
+    "Start with who already buys and why. Not who you wish bought, and not a persona document written from imagination.",
+    "In B2B the complication is that the buyer isn't one person. There's someone with the problem, someone with the budget, someone who gets blamed if it goes wrong, and often someone technical who can veto. They don't share the same worry.",
+    "At Armstrong Dematic the practical version of this was building messaging per sector instead of one story for everyone. What keeps a supply chain lead at an ecommerce company awake is not what keeps procurement at a pharma company awake.",
+    "This is also the thing I'd do earlier if I started that role again. I got to proper segmentation later than I should have."
+  ],
+  follows: ["mkt_abm", "mkt_restart_armstrong", "mkt_positioning"]
+},
+{
+  id: "biz_kill_something",
+  cat: "business",
+  status: "draft",
+  q: "How do you decide when to stop doing something?",
+  alts: [
+    "when do you kill a campaign", "how do you know when to stop",
+    "when do you cut something", "how do you decide what to drop",
+    "when is something not working", "sunk cost"
+  ],
+  a: [
+    "I ask what it was supposed to do, and whether it's still doing that. Not whether it's producing anything at all, but whether it's producing the thing that justified the cost.",
+    "The India Warehousing Show is the clearest example. It was meant to amplify reach and bring in big ticket projects. By 2024 it was still producing some smaller leads, but those we were getting anyway through channels costing a fraction of ₹35-40 lakh. It was only delivering the cheap part.",
+    "The trap is that incumbents get graded against zero rather than against their cost. Something that produces a little looks fine until you ask what else that budget could have done.",
+    "Nothing deserves a budget just because we've always done it."
+  ],
+  follows: ["biz_activity_vs_progress", "mkt_events", "lead_disagree"]
+},
+
+/* ---------------------------------------------------------------- EXECUTION */
+{
+  id: "exec_mb_shuttle",
+  cat: "execution",
+  status: "draft",
+  q: "Tell me about something that went wrong.",
+  alts: [
+    "biggest failure", "a mistake you made", "what's gone badly for you",
+    "tell me about a failure", "when did you get something wrong",
+    "tell me about the mb shuttle", "what is the mb shuttle", "what is an asrs",
+    "what is a four way shuttle", "what is a mother baby shuttle",
+    "tell me about the product that failed",
+    "a project that didn't work"
+  ],
+  a: [
+    "Around 2023 we launched a product called the MB Shuttle, an ASRS product, two-way. By the time it was out and running, the market had moved. Competitors were bringing out four-way shuttles. Same category, materially better economics for the buyer.",
+    "So we'd launched something heading for obsolescence. That was a research failure, and it belonged to all three of us: product, sales and marketing.",
+    "My share of it is specific. I was running competitor analysis on what competitors had in the market. I wasn't tracking what they were about to launch. For a capex product with an eighteen-month sales cycle, that's the wrong horizon. By the time a competitor's product is visible to me, my buyer has already been shown it.",
+    "The other half is that I took the sales team's read on the market as settled fact. They're closest to the customer, so it felt reasonable. But closest isn't the same as complete. I should have treated their input as a hypothesis to test, not a brief to execute.",
+    "What saved it was the thing that usually makes enterprise marketing hard: long sales cycles. The wrong product hadn't reached most buyers yet, so we had a window.",
+    "We stopped the two-way push and started marketing the four-way before the prototype existed. No specs, no performance data. So we stopped describing the machine and sold the outcome the customer would end up with. It shipped in about seven months, with the marketing already built and waiting, and it turned out to be the best product the company had launched."
+  ],
+  follows: ["exec_no_data", "lead_disagree", "exec_outcome_first"]
+},
+{
+  id: "exec_outcome_first",
+  cat: "execution",
+  status: "draft",
+  q: "How do you market something that isn't ready yet?",
+  alts: [
+    "marketing before product launch", "how do you launch something new",
+    "no product data how do you market it", "pre launch marketing",
+    "how do you sell something unproven", "go to market for a new product"
+  ],
+  a: [
+    "Stop describing the thing and describe what the customer ends up with.",
+    "I've had to do that twice for different reasons. Once when the proof existed but nobody believed it, because the market had us filed as the wrong kind of company. Once when the proof genuinely didn't exist yet, because the product hadn't been built.",
+    "Both times the answer was the same. If the artefact can't carry the argument, the outcome has to.",
+    "It's not a licence to make things up. You still have to be right about what the customer will get. But you don't need a spec sheet to be truthful about the problem you're solving."
+  ],
+  follows: ["exec_mb_shuttle", "mkt_repositioning"]
+},
+{
+  id: "exec_no_data",
+  cat: "execution",
+  status: "approved",
+  q: "You think the founder's wrong, there's no data, and the decision has to be made this week. What do you do?",
+  alts: [
+    "how do you decide under uncertainty", "what if you don't have data",
+    "how do you make fast decisions", "no time to analyse", "decision making process",
+    "how do you handle ambiguity", "what if you're not sure"
+  ],
+  a: [
+    "I wouldn't pretend to have data I don't have. I'd tell them what my instinct is, why I'm leaning that way, and what I'm basing it on.",
+    "If there's time, I'd get a quick read from the people closest to the problem. Sales, customers, whoever has firsthand context. Even a handful of conversations can validate or challenge an assumption.",
+    "And if a decision genuinely has to be made that week, I'd rather recommend a smaller, reversible bet than commit a large budget to something I'm not convinced about.",
+    "I don't need perfect information to make a decision. I do need to be honest about what I know and what I'm assuming."
+  ],
+  follows: ["lead_overruled", "lead_disagree", "biz_activity_vs_progress"]
+},
+{
+  id: "exec_thirty_days",
+  cat: "execution",
+  status: "draft",
+  q: "We have 30 days to launch. What are you prioritising?",
+  alts: [
+    "tight deadline launch", "30 day launch plan", "what would you cut",
+    "fast launch", "we need to go live next month", "short runway to launch",
+    "we only have a month"
+  ],
+  a: [
+    "First I'd ask what the launch is actually for. A date on a calendar isn't an objective. Are we trying to get pipeline, get credibility, beat someone to market, or satisfy a commitment someone already made?",
+    "Because that decides what gets cut. If it's pipeline, the sales conversation and the material behind it matter more than the launch noise. If it's credibility, the opposite.",
+    "In thirty days I'd rather do three things properly than nine things visibly. The positioning and the message have to be right, because everything downstream inherits them. That's the one thing you can't fix afterwards with more budget.",
+    "The rest can ship imperfect and get better. A wrong message just scales the wrongness."
+  ],
+  follows: ["biz_activity_vs_progress", "mkt_first_seven_days"]
+},
+{
+  id: "mkt_sales_disagrees",
+  cat: "execution",
+  status: "draft",
+  q: "What if the sales team disagrees with you?",
+  alts: [
+    "conflict with sales", "sales and marketing alignment",
+    "what if sales says the leads are bad", 
+    "sales thinks marketing isn't working"
+  ],
+  a: [
+    "Usually they know something I don't, so my first move is to find out what.",
+    "When sales says leads are bad, that's data, not an opinion. They're the ones having the conversations. What's worth separating is whether the leads are genuinely wrong, or whether they're right but arriving earlier in the buying process than sales is set up to handle.",
+    "I learned this the hard way, though. At Armstrong Dematic I took sales' read on the market as settled fact and it cost us. They hear what buyers ask for today, not what buyers will be compared against next year. Closest isn't the same as complete.",
+    "So I treat it as input I take seriously and still test. Not a brief, and not noise."
+  ],
+  follows: ["exec_mb_shuttle", "mkt_leads_flat", "lead_disagree"]
+},
+
+{
+  id: "exec_normal_week",
+  cat: "execution",
+  status: "draft",
+  q: "What does a normal week look like for you?",
+  alts: [
+    "how do you spend your week", "what's your day like", "typical day",
+    "how do you plan your week", "how do you organise your time",
+    "what does your work week look like", "how do you work day to day"
+  ],
+  a: [
+    "A mix of planning, execution and working with other people. I usually start by understanding what the priorities actually are, reviewing what's working and spotting what needs attention.",
+    "Most of the week goes into developing campaigns, working on content, reviewing performance, coordinating with sales and other teams, and pushing ongoing projects forward.",
+    "I try to protect some room for research and for looking at new ideas. I don't like spending an entire week executing without stepping back to check we're still going the right way."
+  ],
+  follows: ["exec_deadline", "exec_tools", "biz_activity_vs_progress"]
+},
+{
+  id: "exec_tools",
+  cat: "execution",
+  status: "approved",
+  q: "Which marketing tools and platforms have you worked with?",
+  alts: [
+    "what is your marketing technology stack", "what's your tech stack", "what is your martech stack",
+    "what software do you use", "what tools do you know", "what's in your toolkit",
+    "which platforms have you worked with", "what tools can you use", "what platforms do you use",
+    "which tools do you use for social media", "what do you use for paid campaigns",
+    "what do you use for content creation", "which tools for analytics",
+    "what do you use for performance tracking", "do you know ahrefs", "do you use hootsuite",
+    "do you run google ads", "do you use canva", "do you use adobe", "do you use slack",
+    "do you use microsoft office", "do you use google workspace", "what design tools",
+    "are you comfortable with technology", "are you technical"
+  ],
+  a: [
+    "I've worked across AI, CRM, marketing automation, SEO, analytics, paid media, social media and content creation.",
+    "AI: ChatGPT and Claude. CRM and marketing automation: HubSpot and Salesforce. SEO and research: Semrush and Ahrefs.",
+    "Analytics: Google Analytics 4, Google Search Console, Microsoft Clarity. Social media management: Hootsuite. Paid media: Meta Ads Manager, LinkedIn Campaign Manager, Google Ads.",
+    "Design and content: Canva and Adobe Creative Suite. Collaboration: Slack, Google Workspace, Microsoft Office.",
+    "I use these across different stages of the work, from research and planning through to execution, optimisation and measuring performance."
+  ],
+  follows: ["personal_ai", "mkt_crm", "exec_new_tools"]
+},
+{
+  id: "exec_new_tools",
+  cat: "execution",
+  status: "approved",
+  q: "Are you comfortable learning new tools?",
+  alts: [
+    "can you pick up new platforms", "what if we use a different tool",
+    "would you learn our stack", "are you adaptable with technology",
+    "what if you don't know a tool", "have you used a tool you didn't know",
+    "do you know a tool i haven't mentioned", "what about a platform you have not used"
+  ],
+  a: [
+    "Yes. Tools change constantly and most of them are variations on the same few ideas, so picking up a new one has never been the hard part.",
+    "What I would not do is claim depth in something I have not actually used. If you name a platform I have not worked in, I will say so rather than bluff it."
+  ],
+  follows: ["exec_tools", "exec_learning", "personal_ai"]
+},{
+  id: "exec_deadline",
+  cat: "execution",
+  status: "approved",
+  q: "What do you do when you realise you're going to miss a deadline?",
+  alts: [
+    "how do you handle deadlines", "what if you can't deliver on time",
+    "missing a deadline", "how do you deal with time pressure",
+    "what happens when you're behind", "do you work well under pressure",
+    "how do you handle too much work", "what is covey", "do you use a framework",
+    "how do you handle stress", "how do you cope under pressure", "are you organised",
+    "how do you stay on top of things",
+    "how do you triage", "urgent vs important"
+  ],
+  a: [
+    "I reassess priorities rather than trying to do everything at once. I use the Covey approach to separate what's urgent from what's actually important, then work out what has to ship, what can move, and what can be simplified or handed over.",
+    "The bigger thing is communicating early. I'd rather reset the expectation with a clear reason and a revised date than quietly compromise the quality so I can say it was delivered on time.",
+    "Nobody remembers that it was two days late. They remember that it wasn't good."
+  ],
+  follows: ["exec_thirty_days", "biz_activity_vs_progress", "lead_disagree"]
+},
+{
+  id: "exec_learning",
+  cat: "execution",
+  status: "draft",
+  q: "How do you get up to speed on something you know nothing about?",
+  alts: [
+    "how do you learn", "how do you handle unfamiliar industries",
+    "how do you learn a new sector", "you've never worked in our industry",
+    "how do you get up to speed", "do you pick things up quickly", "are you self taught",
+    "how do you keep learning", "what have you learned",
+    "how did you learn warehouse automation"
+  ],
+  a: [
+    "I go to the people who already know, and I ask a lot of questions before I form a view.",
+    "At Armstrong Dematic I walked into industrial automation with no background in it. The way through was sitting with the people who built and sold the systems, understanding what customers were actually buying and why, and reading until the vocabulary stopped being foreign.",
+    "I'm naturally curious, which helps. I enjoy getting into unfamiliar subjects and working out how things connect. The industry changes; the job of understanding a buyer doesn't.",
+    "What I try to avoid is pretending to understand something sooner than I do. That's how you end up marketing a product you can't actually explain."
+  ],
+  follows: ["personal_beyond_portfolio", "mkt_first_seven_days", "exec_no_data"]
+},
+{
+  id: "exec_cross_team",
+  cat: "execution",
+  status: "draft",
+  q: "How do you work with other teams?",
+  alts: [
+    "how do you collaborate", "do you work well with others",
+    "working with sales and product", "cross functional work",
+    "how do you work with engineers", "how do you work with delivery",
+    "are you a team player", "do you like working alone", "do you prefer teams",
+    "solo or team", "are you independent", "can you work on your own"
+  ],
+  a: [
+    "Most of my career has been at the intersection of other teams rather than inside a marketing silo, so it comes fairly naturally.",
+    "As a team of one you have no authority over anyone, which means nothing happens unless people actually want to help you. You learn quickly that the way to get a sales manager to use your material is to build something that makes their job easier, not to send a reminder.",
+    "I like the exchange of it too. Sales and delivery know things about customers that never make it into a dashboard."
+  ],
+  follows: ["mkt_sales_disagrees", "lead_no_authority", "lead_team_of_one"]
+},
+{
+  id: "exec_quality",
+  cat: "execution",
+  status: "draft",
+  q: "What does good work look like to you?",
+  alts: [
+    "what are your standards", "what does done mean to you",
+    "how do you know when something is good enough", "are you a perfectionist",
+    "quality vs speed", "how do you balance speed and quality"
+  ],
+  a: [
+    "Good work is work that does the job it was meant to do. Not work that looks impressive in a review.",
+    "I'd rather ship three things that actually move something than nine that demonstrate effort. Volume is the easiest thing in marketing to produce and the least useful thing to measure.",
+    "On speed versus quality, it depends what's reversible. A campaign can ship imperfect and improve. Positioning and messaging can't, because everything downstream inherits them. Get those wrong and you've just scaled the wrongness."
+  ],
+  follows: ["biz_activity_vs_progress", "exec_thirty_days", "exec_no_data"]
+},
+
+/* --------------------------------------------------------------- LEADERSHIP */
+{
+  id: "lead_disagree",
+  cat: "leadership",
+  status: "approved",
+  q: "How do you handle disagreeing with leadership?",
+  alts: [
+    "can you challenge your ceo", "what if the founder rejects your idea",
+    "would you push back against leadership", "tell me about a time you disagreed with your boss",
+    "how do you handle conflict with senior stakeholders", "what if the chairman disagrees with you",
+    "are you comfortable pushing back", "how do you deal with disagreements"
+  ],
+  a: [
+    "I proposed dropping a ₹35-40 lakh annual exhibition directly to the Chairman, so yes, when it matters.",
+    "The way I approached it was to question the return we were getting, not the exhibition itself. My argument wasn't that exhibitions don't work. It was that we could reach more relevant audiences by spreading that budget across several smaller, segment-specific events instead of putting all of it behind one.",
+    "More generally, I'd rather bring a business case than an opposing opinion. I explain what I'm seeing, why I think it should change, and what I'd do differently. I try not to make it about whose idea is right.",
+    "And I don't usually win arguments. I build them. That exhibition decision started as a doubt in 2023. We ran 2024 as a deliberate check. By the time I proposed stopping, it wasn't a disagreement, it was a conclusion everyone could see.",
+    "If the decision goes against me, I don't turn it into a personal battle. Disagreeing is part of my job. Making the final decision work is part of it too."
+  ],
+  follows: ["lead_overruled", "lead_line", "exec_no_data"]
+},
+{
+  id: "lead_overruled",
+  cat: "leadership",
+  status: "approved",
+  q: "You make your case and they still say no. What happens the next day?",
+  alts: [
+    "what if your idea gets rejected", "how do you handle being overruled",
+    "what if leadership ignores your advice", "can you work on something you disagreed with",
+    "what if you lose the argument", "how do you handle rejection of your ideas",
+    "do you take feedback", "how do you handle criticism", "can you take feedback"
+  ],
+  a: [
+    "I get on with the work.",
+    "My job isn't to win every disagreement with leadership. It's to bring a perspective they might not have considered, make the strongest case I can, and then respect the decision.",
+    "If we go ahead with something I advised against, I'll still give it my best. But I'll make sure we're clear on what we're trying to achieve and what we'll use to judge whether it worked.",
+    "And if the results prove my original concern right, I'll bring that back into the next conversation. Not as an I-told-you-so, but because I'd rather we learn something from the decision than repeat it.",
+    "I want the freedom to disagree. I also want to be someone leadership can trust to execute when things don't go my way."
+  ],
+  follows: ["lead_line", "lead_disagree"]
+},
+{
+  id: "lead_line",
+  cat: "leadership",
+  status: "approved",
+  q: "Is there anything you wouldn't do, even if you were told to?",
+  alts: [
+    "where do you draw the line", "would you ever refuse a task", "what are your dealbreakers",
+    "have you ever refused to do something at work", "what would make you quit",
+    "what are your values", "what's non negotiable for you", "your red lines",
+    "what would you not do", "what wouldnt you do", "is there anything you refuse"
+  ],
+  a: [
+    "There's a difference between disagreeing with a decision and being asked to do something I don't think is right.",
+    "If it's a business decision I disagree with, say a campaign, a budget allocation, a positioning direction, I'll make my case, but I can accept that I don't have the final say.",
+    "Where I'd draw the line is anything dishonest. I wouldn't knowingly misrepresent numbers, make claims about a product that aren't true, mislead customers, or present something as a result when it isn't.",
+    "I'm quite comfortable being wrong about a business decision. I'm not comfortable knowingly being dishonest about one."
+  ],
+  follows: ["lead_overruled", "personal_weakness"]
+},
+{
+  id: "lead_team_of_one",
+  cat: "leadership",
+  status: "draft",
+  q: "Have you managed a team?",
+  alts: [
+    "team management experience", "how many people have you managed",
+    "do you have leadership experience", "have you led a team", 
+    "how do you manage people"
+  ],
+  /* CREDIBILITY RULE, do not soften:
+     Project leadership and cross-functional coordination must NEVER be
+     presented as formal people management. That distinction is exactly what
+     a senior interviewer is listening for. */
+  a: [
+    "I've largely operated as a one-person marketing function, particularly at Armstrong Dematic, where I built the function from scratch and owned a wide range of activities.",
+    "I've also coordinated extensively with cross-functional teams, agencies and other stakeholders to get things executed. So I have experience leading projects and driving work through people.",
+    "I won't dress that up as managing a large formal team, because it is a different thing. What it did teach me is how to move work through people without any authority to fall back on."
+  ],
+  follows: ["lead_are_you_a_manager", "lead_manager_type", "lead_no_authority"]
+},
+{
+  id: "lead_are_you_a_manager",
+  cat: "leadership",
+  status: "approved",
+  q: "Are you a manager?",
+  alts: [
+    "are you senior", "what level are you", "is marketing manager your title",
+    "how senior is your role", "are you in a leadership position",
+    "what's your seniority"
+  ],
+  a: [
+    "Yes. My designation has been Marketing Manager, and I have over 5.5 years of experience.",
+    "The role has been very hands-on though. I've been responsible for strategy and execution both, rather than operating purely in a managerial capacity."
+  ],
+  follows: ["lead_team_of_one", "personal_current_role", "personal_strengths"]
+},
+
+{
+  id: "lead_how_managed",
+  cat: "leadership",
+  status: "approved",
+  q: "How do you like to be managed?",
+  alts: [
+    "what kind of manager do you work best with", "how should i manage you",
+    "what do you need from a manager", "how do you like to work",
+    "what's your ideal working environment", "what do you want from a boss",
+    "what makes you switch off", "what demotivates you", "what frustrates you at work",
+    "what annoys you at work", "what puts you off", "what do you dislike at work",
+    "what kills your motivation", "what do you hate", "what bores you",
+    "what would make you leave a job"
+  ],
+  a: [
+    "I work best with the freedom to think, explore and take ownership. I want a clear understanding of the larger objective. I don't need someone telling me how to get there.",
+    "I've spent most of my career working across teams, so collaboration is natural to me. I like exchanging ideas and working towards something shared.",
+    "What switches me off is micromanagement, or working without clarity on what we're actually trying to achieve. Trust, open communication and accountability matter more to me than process."
+  ],
+  follows: ["lead_manager_type", "lead_disagree", "exec_cross_team"]
+},
+{
+  id: "lead_manager_type",
+  cat: "leadership",
+  status: "approved",
+  q: "What kind of manager would you be?",
+  alts: [
+    "how would you manage a team", "what's your management style",
+    "would you be a good manager", "how do you lead",
+    "what would you do differently from your managers",
+    "do you want to manage people", "leadership style", "are you a leader",
+    "do you see yourself leading", "are you good at leading"
+  ],
+  a: [
+    "I believe in giving people clarity about what needs to be achieved, and then the freedom to figure out how to get there.",
+    "I value open communication, ownership and accountability. I also think it matters to understand where someone's strengths are and where they might need support, rather than assuming everyone works the same way.",
+    "I wouldn't manage through constant supervision. Outcomes and communication instead.",
+    "I haven't had direct reports yet. What I have done is get work through people who do not report to me, which is the harder version of the same skill."
+  ],
+  follows: ["lead_team_of_one", "lead_how_managed", "lead_no_authority"]
+},
+{
+  id: "lead_no_authority",
+  cat: "leadership",
+  status: "approved",
+  q: "How do you handle someone not pulling their weight when you have no authority over them?",
+  alts: [
+    "what if someone isn't delivering", "dealing with a difficult colleague",
+    "how do you influence without authority", "someone is blocking you",
+    "what if a colleague doesn't do their part", "how do you handle underperformance",
+    "what if someone misses their deadline"
+  ],
+  a: [
+    "First I'd try to understand whether it's a real blocker, a communication gap, or just a different sense of what's a priority. Those three look identical from the outside and need completely different responses.",
+    "Then a direct but respectful conversation. What we each need, and what the next step is.",
+    "If it keeps affecting the work, I'd raise it with the relevant manager, keeping it about the project rather than the person. The goal is to unblock the work, not to win something."
+  ],
+  follows: ["exec_cross_team", "mkt_sales_disagrees", "lead_disagree"]
+},
+
+/* ----------------------------------------------------------------- PERSONAL */
+/* ---- The five opening questions. Answers written and approved by Kavya.
+   Copy is final. Do not reword. ---- */
+{
+  id: "personal_what_you_do",
+  cat: "personal",
+  status: "approved",
+  q: "So, tell me about yourself.",
+  alts: [
+    "tell me about yourself", "who are you", "introduce yourself", 
+    "what do you work on", "give me your background", "walk me through your cv",
+    "what's your story", "what do you do", "tell me who you are",
+    "sum yourself up", "give me the short version", "the short version", "what do you do for a living",
+    "what's your job", "what's your role", "describe yourself", "tell me about you"
+  ],
+  a: [
+    "I work in marketing, and a big part of my career has been building brands from the ground up. I've been part of founding marketing teams twice, helping businesses find their positioning, establish their identity and figure out how to take themselves to market.",
+    "My work spans brand, GTM and growth, but what I enjoy most is taking something that has potential and helping turn it into a business people recognise and remember."
+  ],
+  follows: ["personal_years", "personal_expertise", "mkt_repositioning"]
+},
+{
+  id: "personal_current_role",
+  cat: "personal",
+  status: "draft",
+  q: "What do you do currently?",
+  alts: [
+    "where do you work", "where do you work now", "what's your current role",
+    "what's your current job", "who do you work for", "are you working",
+    "are you employed", "what's your title", "what's your designation",
+    "current company", "where are you now", "what do you do now",
+    "which company are you in now", "which company do you work for now",
+    "what company are you at", "where are you working currently",
+    "who is your current employer",
+    "are you at resourcifi", "what's your role at resourcifi", "your current position",
+    "what are you doing these days", "what are you up to now"
+  ],
+  a: [
+    "I'm a Marketing Manager at Resourcifi, on the Growth and Strategy team.",
+    "I joined to lead marketing's 0 to 1. The function didn't exist before, so it's defining GTM and ABM strategy, paid acquisition, creative direction, and building the whole thing from the ground up. Second time I've done that.",
+    "The difference this time is that it's AI first by design. AI is built into research, strategy and creative production rather than bolted on afterwards, which is what lets a lean team hold more ground.",
+    "That's the honest summary. For anything more specific about current work, better to ask me directly."
+  ],
+  follows: ["personal_ai", "biz_services_to_product", "personal_years"]
+},
+/* ---- Basics. Obvious questions that must never hit the safe reply, because
+   declining to say your own name reads as broken, not careful. ---- */
+{
+  id: "personal_name",
+  cat: "personal",
+  status: "approved",
+  q: "What's your name?",
+  alts: [
+    "what is your name", "whats your name", "your name please", "who am i talking to",
+    "who is this", "what should i call you",
+    "what's your full name", "your name"
+  ],
+  a: [
+    "Kavya Jhha.",
+    "Marketing, B2B, 5+ years. This is an AI version of me built from my own answers, so you're reading my words rather than talking to me live."
+  ],
+  follows: ["personal_what_you_do", "personal_current_role", "personal_contact"]
+},
+{
+  id: "personal_contact",
+  cat: "personal",
+  status: "approved",
+  q: "How do I get in touch with you?",
+  alts: [
+    "how do i contact you", "how can i reach you", "whats your email",
+    "can i email you", "how do i get in touch", "can we talk",
+    "can we set up a call", "how do i book a call", "want to speak to you",
+    "contact details", "how do i reach kavya", "i want to talk to you",
+    "can we connect", "how do i message you"
+  ],
+  a: [
+    "Email me at jhhakavya@gmail.com. It comes straight to me.",
+    "Anything this can't answer, anything you want to go deeper on, or if you'd just rather have the conversation properly. That's the whole point of this being called The First Conversation."
+  ],
+  follows: ["personal_why_built_this", "personal_what_you_do"]
+},
+{
+  id: "personal_is_this_ai",
+  cat: "personal",
+  status: "approved",
+  q: "Are you actually an AI?",
+  alts: [
+    "are you an ai", "are you a bot", "is this really you", "am i talking to a real person",
+    "is this a chatbot", "who built this", "did you build this", "is this chatgpt",
+    "what is this", "is this automated", "are you real", "is this a human"
+  ],
+  a: [
+    "I'm an AI version of Kavya, built from her own written answers. Not a live conversation with her, and not a model making things up either.",
+    "She wrote all of this. If I don't have an answer, I'll say so and point you to her rather than guess.",
+    "She built it herself, which is probably the most useful thing it tells you about her."
+  ],
+  follows: ["personal_why_built_this", "personal_contact", "personal_ai"]
+},
+/* ---- Everyday conversation. Short, warm, human.
+   RULE: these must NEVER push Kavya's email. Contact details are only for
+   people who actually ask to reach her. Do not turn a "thanks" into a pitch.
+   `pick: true` means serve ONE of these lines at random, not all of them. ---- */
+{
+  id: "personal_thanks",
+  cat: "personal",
+  status: "approved",
+  pick: true,
+  q: "Thanks",
+  alts: [
+    "thank you", "thanks a lot", "thankyou", "ty", "cheers", "much appreciated",
+    "okay", "ok", "okay cool", "got it", "understood", "makes sense", "fair enough",
+    "that's helpful", "thats helpful", "helpful", "good to know", "noted",
+    "nice", "cool", "great", "awesome", "this is great", "well done", "impressive",
+    "i see", "right", "sure", "perfect", "lovely", "brilliant"
+  ],
+  a: [
+    "You're welcome.",
+    "Glad that helped.",
+    "Of course.",
+    "Happy to help.",
+    "Anytime.",
+    "Good to hear."
+  ],
+  follows: []
+},
+{
+  id: "personal_greeting",
+  cat: "personal",
+  status: "approved",
+  pick: true,
+  q: "Hello",
+  alts: [
+    "hi", "hey", "hi there", "hey there", "good morning", "good afternoon",
+    "good evening", "yo", "howdy", "hiya", "hello there", "how are you",
+    "how's it going", "hows it going", "nice to meet you", "good to meet you"
+  ],
+  a: [
+    "Hello. What would you like to know?",
+    "Hi. Ask me anything.",
+    "Hey. What's on your mind?",
+    "Good to meet you. Where would you like to start?"
+  ],
+  follows: []
+},
+{
+  id: "personal_goodbye",
+  cat: "personal",
+  status: "approved",
+  pick: true,
+  q: "Goodbye",
+  alts: [
+    "bye", "see you", "see ya", "take care", "catch you later", "later",
+    "that's all", "thats all", "that's it", "i'm done", "im done",
+    "nothing else", "no more questions", "all good"
+  ],
+  a: [
+    "Take care.",
+    "Thanks for stopping by.",
+    "See you.",
+    "Good talking to you."
+  ],
+  follows: []
+},{
+  id: "personal_availability",
+  cat: "personal",
+  status: "approved",
+  q: "Are you looking for a new role?",
+  alts: [
+    "are you looking for a job", "are you available", "are you open to work",
+    "are you job hunting", "would you consider a move", "can we hire you",
+    "are you interviewing", "are you on the market", "would you leave resourcifi",
+    "when can you start", "are you open to opportunities"
+  ],
+  a: [
+    "I didn't build this as a job application, so I'd rather not answer that with a prepared line.",
+    "If you have something specific in mind, email me at jhhakavya@gmail.com and we can have a real conversation about it."
+  ],
+  follows: ["personal_next", "personal_contact", "personal_current_role"]
+},
+{
+  id: "personal_location",
+  cat: "personal",
+  status: "approved",
+  q: "Where are you based, and would you work remotely?",
+  alts: [
+    "where are you based", "which city are you in", "are you in india",
+    "where do you live", "can you work remotely", "would you relocate",
+    "are you open to relocating", "do you work remote", "what timezone are you in",
+    "would you move abroad", "can you work with a us team"
+  ],
+  a: [
+    "On the working setup: I want global teams and more than one market, so international or remote suits me. That's a deliberate preference, not a fallback.",
+    "For where I am and what the practical arrangements would be, email me at jhhakavya@gmail.com. Easier to sort out in two lines than to guess at here."
+  ],
+  follows: ["personal_next", "personal_contact"]
+},
+{
+  id: "personal_promotions",
+  cat: "personal",
+  status: "approved",
+  q: "How did you progress at Armstrong Dematic?",
+  alts: [
+    "were you promoted", "how many promotions", "did you get promoted",
+    "what titles have you had", "what was your first designation",
+    "what was your first job", "how did your role change", "did you move up",
+    "what was your career progression", "did you grow in the role"
+  ],
+  a: [
+    "I joined Armstrong Dematic in April 2021 as a Marketing Executive, straight out of college. By August 2022 I was Marketing Manager, and I held that through to May 2026.",
+    "So the title moved twice. The pay moved four times.",
+    "What changed more than the designation was the scope. I came in to do digital marketing and left owning the entire function."
+  ],
+  follows: ["personal_years", "mkt_repositioning", "personal_how_many_jobs"]
+},
+{
+  id: "personal_why_2021",
+  cat: "personal",
+  status: "approved",
+  q: "Why did you start working in 2021?",
+  alts: [
+    "did covid affect you", "why did you start late", "why 2021",
+    "what happened after you graduated", "was there a gap after college",
+    "did you start straight after college"
+  ],
+  a: [
+    "I graduated in December 2020. The entire Delhi University batch had its placements deferred because of covid, since everyone had to finish the degree before joining. So I started in April 2021.",
+    "That was batch wide, not personal to me."
+  ],
+  follows: ["personal_promotions", "personal_background"]
+},
+{
+  id: "meta_accuracy",
+  cat: "personal",
+  status: "approved",
+  q: "Can this be wrong about you?",
+  alts: [
+    "why should i trust this", "how accurate is this", "can you be wrong",
+    "what can't you answer", "what cant you answer", "how reliable is this",
+    "does this make things up", "will you hallucinate", "what are your limits",
+    "how do i know this is true", "is this accurate"
+  ],
+  a: [
+    "Every answer here was written by Kavya in advance. Nothing is generated on the spot, so this cannot invent a job, a number or an opinion she never had.",
+    "What it can do is misunderstand a question and give you a real answer to a different one. If that happens, tell me and I'll ask you to put it again.",
+    "Where it stops: anything she hasn't written, anything confidential, pay, her personal life, and detail about current work. All of that goes to jhhakavya@gmail.com rather than a guess.",
+    "A thing that declines is more useful than a thing that improvises."
+  ],
+  follows: ["personal_is_this_ai", "personal_contact", "personal_why_built_this"]
+},
+{
+  id: "personal_how_many_jobs",
+  cat: "personal",
+  status: "approved",
+  q: "How many companies have you worked at?",
+  alts: [
+    "how many jobs have you had", "how many companies", "are you a fresher",
+    "is this your first job", "how many roles have you had",
+    "when did you join resourcifi", "when did you leave armstrong dematic",
+    "how long were you at armstrong dematic", "how long have you been at resourcifi",
+    "what are your dates", "employment history"
+  ],
+  a: [
+    "Two. Armstrong Dematic from April 2021 to May 2026, and Resourcifi since October 2026.",
+    "Not a fresher. Armstrong Dematic was my first job out of college and I was there just over five years, joining as a Marketing Executive and leaving running the function.",
+    "Not a fresher, and not a job hopper either."
+  ],
+  follows: ["personal_promotions", "personal_years", "personal_current_role"]
+},
+
+/* ---- What the two companies do. Sourced ONLY from Kavya's own descriptions.
+   Deliberately high level. Anything beyond this (size, ownership, revenue,
+   history, named clients) is guarded and routes to her email, because getting
+   a detail wrong about a real company is worse than not answering. ---- */
+{
+  id: "company_armstrong",
+  cat: "personal",
+  status: "approved",
+  q: "What does Armstrong Dematic do?",
+  alts: [
+    "what is armstrong dematic", "who are armstrong dematic",
+    "what does armstrong do", "what is armstrong", "what industry is armstrong in",
+    "what did armstrong dematic sell", "what kind of company is armstrong dematic",
+    "when was armstrong dematic founded", "how old is armstrong dematic",
+    "what does armstrong dematic make", "armstrong dematic products",
+    "which industries does armstrong serve", "is armstrong dematic big",
+    "what is intralogistics", "what is warehouse automation"
+  ],
+  a: [
+    "Armstrong Dematic is India's biggest intralogistics and warehouse automation solutions provider. Founded in 1999. They design, build, implement and support intelligent automation that helps businesses move, store, sort and distribute material inside warehouses and manufacturing facilities.",
+    "The solutions include conveyor systems, automated storage and retrieval systems, sortation automation, robotic palletising, AGVs and AMRs, dock and dispatch automation, and warehouse management and control software. End to end, so hardware, software and system integration together.",
+    "They serve e-commerce, quick commerce, FMCG, pharmaceuticals, retail, automotive, logistics and manufacturing.",
+    "My work there was repositioning them around all of that. The market still had them filed as a conveyor manufacturer, an identity from twenty years earlier that did not match what they could actually deliver."
+  ],
+  follows: ["mkt_repositioning", "personal_years", "mkt_long_cycles"]
+},
+{
+  id: "company_resourcifi",
+  cat: "personal",
+  status: "approved",
+  q: "What does Resourcifi do?",
+  alts: [
+    "what is resourcifi", "who are resourcifi", "what does your company do",
+    "what kind of company is resourcifi", "what does resourcifi sell",
+    "what industry is resourcifi in",
+    "when was resourcifi founded", "how old is resourcifi",
+    "what is production first ai", "what is resourcifi positioning",
+    "is resourcifi a us company", "where is resourcifi based"
+  ],
+  a: [
+    "Resourcifi is a US-based AI development and technology services company, founded in 2017. It helps businesses build AI-powered solutions, develop custom software, integrate AI into existing systems, and scale their technology teams through staff augmentation. The services also include digital marketing and white-label technology solutions.",
+    "The current positioning is Production-First AI, which is about helping businesses take AI initiatives past the prototype stage and into real production.",
+    "I'm there as Marketing Manager on the Growth and Strategy team, building the marketing function from zero. It did not exist before I joined."
+  ],
+  follows: ["personal_current_role", "biz_services_to_product", "personal_ai"]
+},
+{
+  id: "personal_background",
+  cat: "personal",
+  status: "approved",
+  q: "What's your background?",
+  alts: [
+    "where did you study", "what did you study", "your education",
+    "which college did you go to", "what's your degree", "are you qualified",
+    "did you study marketing", "academic background", "where did you graduate from",
+    "do you have an mba", "what's your qualification", "what was your gpa",
+    "did you go to delhi university", "what is lsr", "did you go to lsr",
+    "what were your grades", "how did you do academically", "your college rank",
+    "did you study economics", "did you study maths", "what is lady shri ram",
+    "what subjects did you study", "what was your major",
+    "which school did you go to", "where did you go to school", "did you go to dps",
+    "what did you do in school", "were you good at school", "did you study commerce",
+    "what stream were you in", "what were your marks", "what did you score",
+    "what percentage did you get", "what board were you in", "were you a good student",
+    "what was your class 12 result", "what did you get in class 12", "class 12 marks",
+    "what was your 12th result", "how much did you score in school",
+    "how were your academics", "educational background", "tell me about your education",
+    "walk me through your education", "describe your education", "academic credentials",
+    "academic history", "academic record", "which institutions have you attended",
+    "what schooling do you have", "how were you educated", "what university did you attend",
+    "any degrees", "what qualifications do you hold", "what is your alma mater",
+    "undergrad details", "when did you finish college", "schooling and college details",
+    "tell me about college", "tell me about school"
+  ],
+  a: [
+    "School was Delhi Public School, Noida. Commerce, 95.5% in Class XII, top 10% of the batch.",
+    "Then Economics and Mathematics at Lady Shri Ram College, University of Delhi. CGPA 8.67, fifth in my department.",
+    "Professionally, over 5.5 years in marketing, focused on GTM, brand building, positioning and digital.",
+    "I started at Armstrong Dematic, where I built and led the marketing function from scratch across brand, digital, content, SEO, ABM and sales enablement. Since then I've moved into technology services, working on marketing in the AI and software development space."
+  ],
+  follows: ["personal_years", "personal_current_role", "personal_expertise"]
+},
+{
+  id: "personal_years",
+  cat: "personal",
+  status: "approved",
+  q: "How many years of experience do you have, and what have you worked on?",
+  alts: [
+    "how many years of experience", "how experienced are you", "how long have you been working",
+    "what have you worked on", "what's your experience", "years of experience",
+    "how senior are you", "when did you start working", "career history",
+    "which companies have you worked for", "what's your career history",
+    "how long have you been in marketing"
+  ],
+  a: [
+    "5+ years in marketing, across two companies.",
+    "I started my career at Armstrong Dematic, where I built and led the marketing function from the ground up. I worked across brand positioning, go-to-market strategy, digital marketing, content, sales enablement, account-based marketing, events and business development support.",
+    "I'm now at Resourcifi, in the technology services space, working on AI-led marketing, automation and GTM for technology offerings.",
+    "My experience has largely been in building marketing functions, creating market presence and connecting marketing activity to business outcomes."
+  ],
+  follows: ["mkt_repositioning", "personal_expertise", "personal_promotions"]
+},
+{
+  id: "personal_why_marketing",
+  cat: "personal",
+  status: "approved",
+  q: "What got you interested in marketing?",
+  alts: [
+    "why marketing", "why did you choose marketing", "what drew you to marketing",
+    "how did you get into marketing", "what do you like about marketing",
+    "why did you get into this field", "what made you pick this career",
+    "do you enjoy marketing", "what motivates you", "why do you like marketing",
+    "why do you love marketing", "what do you enjoy about marketing",
+    "why are you in marketing", "what keeps you in marketing"
+  ],
+  a: [
+    "What I find interesting about marketing is that it sits at the intersection of business, people and ideas.",
+    "You could have a great product or service, but that doesn't automatically mean people will understand its value or choose it. There's a lot that goes into figuring out how to position something, communicate it and take it to the right market.",
+    "I particularly enjoy that problem-solving aspect. No two businesses have exactly the same challenge, so there's always something new to understand and figure out."
+  ],
+  follows: ["personal_expertise", "mkt_marketing_or_product", "personal_beyond_portfolio"]
+},
+{
+  id: "personal_expertise",
+  cat: "personal",
+  status: "approved",
+  q: "What are your key areas of expertise?",
+  alts: [
+    "what are your skills", "your strengths",
+    "what do you specialise in", "what's your speciality", "areas of expertise",
+    "what can you do", "which parts of marketing do you know",
+    "what's your skill set", "are you a generalist or specialist"
+  ],
+  a: [
+    "My core areas are brand positioning, go-to-market strategy, B2B marketing, product marketing, integrated marketing and sales enablement.",
+    "I've also worked extensively across content strategy, digital marketing, SEO, account-based marketing, campaign planning and customer events.",
+    "More recently, I've been exploring how AI, LLMs and agentic workflows can change the way marketing functions are built and operated.",
+    "I tend to enjoy work that combines strategic thinking with actually getting things done."
+  ],
+  follows: ["personal_ai", "mkt_abm", "mkt_seo"]
+},
+{
+  id: "personal_beyond_portfolio",
+  cat: "personal",
+  status: "approved",
+  q: "What's something about you that I wouldn't learn from your portfolio?",
+  alts: [
+    "something not in your portfolio", "tell me something personal",
+    "what wouldn't i know about you", "something surprising about you",
+    
+    "tell me something unexpected", "what makes you different", "are you curious",
+    "what are you passionate about", "what do you believe in", "are you creative",
+    "what drives you", "what gets you interested"
+  ],
+  a: [
+    "Probably how curious I am.",
+    "I enjoy getting into unfamiliar subjects, understanding how things work and connecting ideas that might not seem related at first. That's also why I've spent so much time exploring AI, technology, business models and different ways of approaching marketing.",
+    "I'm also someone who would rather question whether something needs to be done before figuring out how to execute it. I don't believe doing more automatically means achieving more."
+  ],
+  follows: ["biz_activity_vs_progress", "personal_ai", "personal_next"]
+},
+{
+  id: "personal_break",
+  cat: "personal",
+  status: "approved",
+  q: "You took five months off in 2026. What happened there?",
+  alts: [
+    "why is there a gap in your cv", "what did you do between jobs",
+    "tell me about your career break", "were you unemployed",
+    "what were you doing in 2026", "why did you leave armstrong", "why did you leave armstrong dematic",
+    "explain the gap", "why the gap", "was the break worth it", "do you regret the break",
+    "what did you learn in your break"
+  ],
+  a: [
+    "I'd just finished five years at Armstrong Dematic. I was interviewing, had a few options, but I didn't want to take the next thing just because it was next.",
+    "So I took five months. Travelled, and spent most of it getting properly into AI. LLMs, agentic workflows, automation, plus a lot of reading on product marketing and business models. I ran my own projects with it rather than just reading, and talked to founders and CXOs about what they were actually doing with it.",
+    "Then I joined Resourcifi to build their marketing function from zero, AI-first. So it paid for itself fairly quickly."
+  ],
+  follows: ["personal_next", "personal_ai", "personal_what_you_do"]
+},
+{
+  id: "personal_next",
+  cat: "personal",
+  status: "draft",
+  q: "Where do you see yourself in five years?",
+  alts: [
+    "what do you want next", "career goals", "what are you looking for",
+    "where do you want to be", "what's your ambition", "what's next for you", "are you ambitious",
+    "whats your dream job", "where do you want to end up", "what are your goals",
+    "what kind of role are you looking for", "long term plans"
+  ],
+  a: [
+    "A product company, preferably in tech. I want to be closer to the product itself and have a say in how it goes to market.",
+    "Product marketing and GTM now, and eventually the roles that sit where product, business and strategy overlap.",
+    "I've marketed products for five years already. Armstrong Dematic builds real ones, automated storage and retrieval systems, robotics, sortation, and taking those to market is product marketing in every sense that matters.",
+    "What I want next is to sit closer to the product decisions themselves, not just the go-to-market after they are made.",
+    "I'd like global teams and more than one market. I'm not precious about the title. I do want the scope and the ownership to be real.",
+    "I don't have a rigid five-year picture. I want depth, people who argue with me, and problems bigger than the ones I have already solved."
+  ],
+  follows: ["personal_ai", "personal_what_you_do", "personal_expertise"]
+},
+{
+  id: "personal_ai",
+  cat: "personal",
+  status: "draft",
+  q: "How are you actually using AI in your work?",
+  alts: [
+    "what do you think about ai", "ai in marketing", "do you use chatgpt",
+    "how does ai change marketing", "are you worried about ai",
+    "what's your take on ai", "ai first marketing"
+  ],
+  a: [
+    "Constantly. ChatGPT and Claude both, as thinking partners as much as productivity tools. Research, brainstorming, structuring ideas, exploring different approaches, speeding up execution.",
+    "I've also been experimenting with agentic workflows and ways to build AI into everyday marketing processes. At Resourcifi it's part of how the function runs rather than bolted on afterwards, which is what lets a lean team hold more ground.",
+    "I don't see AI as a replacement for thinking. It's a way to improve how I think and work.",
+    "What I'd add is that it's very good at producing things and completely indifferent to whether they were worth producing. That's the same trap marketing already had, just faster now."
+  ],
+  follows: ["biz_activity_vs_progress", "personal_next"]
+},
+{
+  id: "personal_industries",
+  cat: "personal",
+  status: "approved",
+  q: "Which industries have you worked in?",
+  alts: [
+    "have you worked in our industry", "do you have experience in saas",
+    "have you worked in fintech", "have you worked in healthcare",
+    "have you done b2c", "have you worked in retail", "have you worked in ecommerce",
+    "what sectors do you know", "do you know our market", "industry experience",
+    "have you worked with startups", "have you worked in tech",
+    "do you have experience in manufacturing", "which verticals have you worked in",
+    "have you worked agency side", "have you worked in consumer brands"
+  ],
+  a: [
+    "B2B, across my whole career so far.",
+    "Two companies. Armstrong Dematic, which is industrial automation and warehouse robotics, selling enterprise projects in India and overseas. And Resourcifi now, which is technology services, so software development, staff augmentation and AI solutions, selling to US buyers.",
+    "If you're asking about something outside that, I haven't worked in it and I'd rather say so. What transfers is how you work out what a buyer actually cares about. What doesn't transfer is pretending to know a market you've never sold into."
+  ],
+  follows: ["personal_years", "exec_learning", "mkt_abm"]
+},
+{
+  id: "personal_strengths",
+  cat: "personal",
+  status: "approved",
+  q: "What are you genuinely good at?",
+  alts: [
+    "what are you best at", "what's your biggest strength",
+    "what do you do better than most people", "what sets you apart", "what are you good at",
+    "what are you really good at", "what do you do well", "why you",
+    "what makes you worth talking to", "why should i talk to you",
+    "why should we hire you", "what would you bring", "what's your superpower",
+    "what makes you good at your job", "what are you known for"
+  ],
+  a: [
+    "Building things from scratch. Taking a brand from almost no digital presence to a recognisable audience, putting a GTM strategy together, and working out how to reach the right people.",
+    "Specifically: GTM strategy and execution, brand building and positioning, audience building across digital touchpoints, ABM, SEO, content strategy and copywriting.",
+    "What I'd actually claim as the difference is connecting the strategic side to the execution. Plenty of people can write the strategy. Fewer have had to go and build the thing afterwards with nobody else to hand it to."
+  ],
+  follows: ["personal_expertise", "mkt_brand_building", "lead_team_of_one"]
+},
+{
+  id: "personal_outside_work",
+  cat: "personal",
+  status: "approved",
+  q: "What are you like outside work?",
+  alts: [
+    "what do you do for fun", "any hobbies", "what are your interests",
+    "what do you do in your free time", "tell me about your hobbies",
+    "do you have interests outside marketing", "what do you enjoy",
+    "do you paint", "what do you care about", "do you like astronomy",
+    "are you into stargazing", "what is light pollution", "what is darksky",
+    "tell me about darksky international", "why do you care about light pollution",
+    "what is an uranophile", "do you have a cause"
+  ],
+  a: [
+    "I'm a storyteller at heart. I like finding stories in ordinary things and working out how to bring an idea to life. That's probably why marketing suits me.",
+    "I paint. And I have a deep fascination with the night sky. I'm an uranophile, which is a slightly pretentious way of saying I'm obsessed with it.",
+    "That's also why I care about light pollution. I've looked into working with DarkSky International on it. It's a genuine thing I care about rather than something I mention to seem interesting."
+  ],
+  follows: ["personal_beyond_portfolio", "personal_why_marketing", "personal_next"]
+},
+{
+  id: "personal_why_built_this",
+  cat: "personal",
+  status: "approved",
+  q: "Why did you build this?",
+  alts: [
+    "why does this exist", "what's the point of this",
+    "why did you make this", "what are you trying to do here",
+    "why not just a cv", "what do you want from this",
+    "is this a gimmick", "why an ai version of you"
+  ],
+  a: [
+    "I built this with one intention: to give you the chance to have your first conversation with me without having to wait for one.",
+    "A CV can tell you where I've worked and what I've done. It can't tell you how I think, what I value, what I'm curious about or how I'd approach a problem.",
+    "So I wanted something you could explore at your own pace. Ask questions, challenge an answer, get curious.",
+    "If this gives you a better sense of the person behind the portfolio, it's done its job."
+  ],
+  follows: ["personal_what_you_do", "personal_beyond_portfolio", "personal_ai"]
+},
+{
+  id: "personal_weakness",
+  cat: "personal",
+  status: "draft",
+  q: "What's your biggest weakness?",
+  alts: [
+    "what are you bad at", "what would your manager say you need to improve",
+    "development areas", "what do you struggle with", "weaknesses",
+    "what's your blind spot", "what do you need to get better at"
+  ],
+  a: [
+    "The one that's actually cost something: I was looking at the present in a business where the buyer was already living eighteen months ahead. I tracked what competitors had launched, not what they were about to. We shipped a product into a market that was already moving past it.",
+    "I also take the word of the people closest to the problem a bit too readily. Sales told me what the market wanted and I treated it as settled rather than as a hypothesis. Closest isn't the same as complete.",
+    "Both of those are the same shape, really. Trusting the information in front of me instead of asking what's missing from it. I'm better at it than I was. I wouldn't say it's solved."
+  ],
+  follows: ["exec_mb_shuttle", "lead_line", "lead_team_of_one"]
+}
+
+];
+
+/* ============================================================================
+   SYNONYMS — words treated as equivalent when matching.
+   Add freely, one group per line. Order doesn't matter.
+   ========================================================================== */
+const SYNONYMS = [
+  ["ceo", "founder", "chairman", "boss", "leadership", "management", "director", "cxo", "cmo", "md"],
+  ["disagree", "pushback", "push back", "challenge", "argue", "conflict", "confront", "object"],
+  ["revenue", "sales", "income", "turnover", "topline", "business"],
+  ["leads", "enquiries", "inquiries", "prospects", "mqls", "pipeline"],
+  ["budget", "spend", "money", "funds", "investment", "cost"],
+  ["marketing", "gtm", "growth", "demand gen", "demandgen"],
+  ["brand", "branding", "positioning", "identity", "perception"],
+  ["measure", "measuring", "measured", "track", "tracking", "tracked"],
+  ["attribution", "attributed", "attribute"],
+  ["metrics", "kpis", "kpi", "reporting", "analytics", "dashboard"],
+  ["failure", "failed", "mistake", "wrong", "messed up", "went badly", "screwed up"],
+  ["weakness", "weaknesses", "flaw", "shortcoming", "improve", "development area"],
+  ["experience", "history", "career", "cv", "resume", "track record"],
+
+  /* CONCEPT GROUPS.
+     These exist so paraphrase works without enumerating phrasings. Every word
+     in a group collapses to one idea before scoring, so "tell me about your
+     educational background" and "which school did you go to" become the same
+     question. Add words here rather than adding alts to individual answers. */
+  ["education", "educational", "school", "schooling", "college", "university",
+   "study", "studied", "studying", "degree", "graduate", "graduated", "graduation",
+   "qualification", "qualifications", "academic", "academics",
+   "alma mater", "institute", "institution", "marks", "grades", "gpa", "cgpa",
+   "percentage", "scored", "score", "batch", "dps", "lsr", "bachelors", "masters", "mba"],
+
+  ["contact", "email", "reach", "touch", "connect", "message", "write", "mail"],
+
+  ["tool", "tools", "software", "platform", "platforms", "stack", "tech stack", "app", "apps"],
+
+  ["hobby", "hobbies", "interest", "interests", "fun", "outside", "personal life",
+   "free time", "passion", "passionate", "paint", "painting", "astronomy", "stargazing"],
+
+  ["channel", "channels", "paid", "ads", "advertising", "email marketing", "events",
+   "webinar", "webinars", "social", "pr", "publicity"],
+  ["team", "teams", "headcount", "reports", "juniors"],
+  ["manage", "managing", "managed", "manager", "management", "supervise", "mentor"],
+  ["break", "gap", "sabbatical", "pause", "hiatus"],
+  ["salary", "compensation", "pay", "ctc", "package", "rate", "money expectations"],
+  ["ai", "llm", "llms", "gpt", "chatgpt", "genai", "artificial intelligence", "automation"],
+  ["product", "products", "platform"],
+  ["customer", "customers", "client", "clients", "buyer", "buyers"],
+  ["start", "begin", "first", "join", "joining", "onboard", "onboarding"],
+  ["prioritise", "prioritize", "prioritising", "prioritizing", "prioritised",
+   "prioritized", "priority", "priorities", "focus"],
+  ["company", "business", "organisation", "organization", "firm"],
+  ["b2b", "enterprise", "saas"],
+  ["why", "reason", "reasons"],
+  ["hire", "hiring", "recruit", "recruiting", "headcount"],
+  ["career", "profession", "trajectory"]
+];
+
+/* ============================================================================
+   COMPENSATION GUARD — any question matching these routes to a fixed reply
+   and never to a normal answer. Do not remove.
+   ========================================================================== */
+const COMP_TRIGGERS = [
+  "salary", "compensation", "ctc", "package", "how much do you earn", "how much did you earn",
+  "what do you make", "pay expectations", "expected salary", "current salary", "day rate",
+  "what are you looking to earn", "notice period", "what's your rate", "hourly rate",
+  "what would you cost", "budget for you", "lpa", "in hand"
+];
+
+/* Kavya's direct line. Used by every answer that routes a question to her
+   instead of answering it. Change it in ONE place and it updates everywhere. */
+const EMAIL = "jhhakavya@gmail.com";
+
+/* ============================================================================
+   THE SAFE REPLY
+   ----------------------------------------------------------------------------
+   One line, used for everything we should not answer here:
+     - questions with no written answer
+     - anything controversial
+     - anything risky, confidential or legally sensitive
+     - compensation
+   Saying the same thing every time is the point. It is consistent, it is
+   honest, it cannot be argued with, and it hands the visitor a real person.
+   ========================================================================== */
+/* Mistyped input. Nothing to do with whether an answer exists. */
+const GARBLED_REPLY = [
+  "I didn't quite catch that. Could you ask it again, or put it another way?"
+];
+
+const SAFE_REPLY = [
+  "I think this can be answered in better detail by Kavya herself. Write to her at " + EMAIL + "."
+];
+
+const COMP_REPLY = SAFE_REPLY;
+
+/* ============================================================================
+   OFF-LIMITS GUARD — personal territory this section doesn't cover.
+   Checked before normal matching so nothing adjacent gets surfaced by accident.
+   ========================================================================== */
+const OFFLIMITS_TRIGGERS = [
+  "vote", "voted", "voting", "politics", "political", "election", "party",
+  "religion", "religious", "caste", "god", "pray", "temple", "church",
+  "married", "marriage", "husband", "wife", "boyfriend", "girlfriend", "dating",
+  "children", "kids", "pregnant", "family", "parents", "mother", "father",
+  "how old are you", "your age", "date of birth", "health", "medical",
+  "where do you live", "your address", "phone number", "relationship status",
+  "single", "sexuality", "gender", "pregnancy", "visa status", "nationality"
+];
+
+const OFFLIMITS_REPLY = SAFE_REPLY;
+const UNKNOWN_REPLY   = SAFE_REPLY;
+
+/* ============================================================================
+   FALSE-PREMISE GUARD
+   ----------------------------------------------------------------------------
+   The most dangerous question is not a hostile one. It is a friendly question
+   that quietly assumes something untrue: "tell me about your time at Google",
+   "how did you handle your fintech clients", "when you were a CMO".
+   The system cannot invent, but if it answers one of these with a real answer,
+   the visitor walks away believing the premise. Same damage, different cause.
+   Kavya has worked at exactly two companies. Anything asserting experience
+   elsewhere, or a seniority she has not held, routes to the safe reply.
+   ========================================================================== */
+const FALSE_PREMISE_TRIGGERS = [
+  // asserted time somewhere she has not worked
+  "your time at", "when you were at", "while you were at", "during your time at",
+  "your years at", "your stint at", "back when you were", "your last startup",
+  "your startup", "your agency", "your own company", "when you founded",
+  "company you founded", "business you started", "your consultancy",
+  "your previous startup", "your old agency", "your freelance",
+  // asserted seniority she has not held
+  "when you were a cmo", "as a cmo", "as a vp", "as a director of",
+  "when you were head of", "when you led the team", "your team of",
+  "people you managed", "your direct reports", "when you managed a team",
+  "how many people reported to you", "size of your team", "people reporting to you",
+  // asserted work she has not done
+  "your b2c experience", "your consumer brands", "your agency clients",
+  "clients you consulted", "your freelance clients", "your side business"
+];
+
+/* ============================================================================
+   CONFUSION GUARD
+   When a visitor tells us we answered the wrong thing, do not argue and do not
+   try again with a different guess. Acknowledge it and ask them to say it
+   again. A second wrong answer is much worse than admitting the first missed.
+   ========================================================================== */
+const CONFUSED_TRIGGERS = [
+  "what are you saying", "what are you talking about", "that's not what i asked",
+  "thats not what i asked", "that is not what i asked", "i didn't ask that",
+  "i didnt ask that", "not what i asked", "you didn't answer", "you didnt answer",
+  "that doesn't answer", "that doesnt answer", "answer what i asked",
+  "answer my question", "read my question", "that's not right",
+  "thats not right", "that's wrong", "thats wrong", "wrong answer",
+  "makes no sense", "doesn't make sense", "doesnt make sense",
+  "you're not listening", "youre not listening", "have you gone crazy",
+  "are you crazy", "are you broken", "you are confused", "you're confused",
+  "youre confused", "not what i meant", "irrelevant", "that's irrelevant",
+  "you misunderstood", "try again", "wrong topic", "off topic"
+];
+
+const CONFUSED_REPLY = [
+  "Sorry, that wasn't the answer you were looking for. Please repeat your question and I'll try again."
+];
+
+/* ============================================================================
+   CONTROVERSIAL / RISKY GUARD
+   Anything here routes straight to SAFE_REPLY before matching runs, so no
+   partial keyword match can surface a real answer to a loaded question.
+   Add to this list freely. A false positive costs nothing. A false negative
+   could cost a job.
+   ========================================================================== */
+const RISKY_TRIGGERS = [
+  // Methodology behind the CV metrics. Kavya approved stating the numbers,
+  // not defending how each was calculated. Keep these phrases specific so a
+  // normal "how do you measure marketing" question still gets a real answer.
+  "how did you calculate", "how was that calculated", "how do you calculate the",
+  "how did you measure the 28", "how did you measure the 23", "how did you measure the 40",
+  "what was the baseline", "what was the methodology", "whats the methodology",
+  "can you break down the", "show me the data", "prove the 28", "prove the cac",
+  "how do you know the 28", "how do you know the cac", "where did that number come from",
+  "how did you arrive at", "what was the sample", "audited", "verify those numbers",
+  // Facts about the two companies that are NOT hers to state. She can describe
+  // what they do at a high level, because that came from her. She cannot be the
+  // source for size, ownership, finances, history or their customer list, and
+  // getting one of those wrong about a real company is worse than declining.
+  "how big is armstrong", "how big is resourcifi", "how many employees",
+  "employee count", "headcount at", "revenue of armstrong", "revenue of resourcifi",
+  "turnover of", "who owns armstrong", "who owns resourcifi", "who founded armstrong",
+  "who founded resourcifi",   "is armstrong public", "is resourcifi public",
+  "armstrong funding", "resourcifi funding", "armstrong valuation", "resourcifi valuation",
+  "who is the ceo of", "who runs armstrong", "who runs resourcifi",
+  "armstrong headquarters", "resourcifi headquarters", "armstrong customers",
+  "resourcifi customers", "armstrong competitors", "resourcifi competitors",
+  // Current-employer internals. Her role is public and answerable; what is
+  // live inside Resourcifi right now is not. Keep these phrases specific so
+  // they never swallow a legitimate "what's your current role" question.
+  "resourcifi clients", "resourcifi revenue", "resourcifi numbers",
+  "resourcifi pipeline", "resourcifi roadmap", "resourcifi budget",
+  "resourcifi strategy document", "internal strategy", "internal numbers",
+  "current projects", "what projects are you working on", "project details",
+  "what campaigns are running", "what's live right now", "whats live right now",
+  // confidentiality and legal
+  "confidential", "nda", "non disclosure", "lawsuit", "sue", "legal action",
+  "trade secret", "proprietary", "internal data", "under contract", "breach",
+  // former employers and colleagues
+  "worst boss", "bad manager", "hate your job", "hated", "toxic",
+  "why did you really leave", "real reason you left", "fired", "sacked",
+  "let go", "laid off", "layoff", "resign", "quit your job", "forced out",
+  "complain about", "bitch about", "speak badly", "worst company",
+  "worst colleague", "difficult colleague", "someone you disliked",
+  // naming and judging others
+  "rate your manager", "gossip", "rumour", "rumor",
+  // "what do you think of <person>" is always a trap. Note these must be
+  // phrases, not the bare words: "chairman" and "manager" appear legitimately
+  // in real answers, so blocking the single word would break them.
+  "what do you think of your boss", "what do you think of your chairman",
+  "what do you think of your manager", "what do you think of your ceo",
+  "what do you think of your colleagues", "what do you think of your team",
+  "opinion of your boss", "opinion of your chairman", "opinion of your manager",
+  "what was your boss like", "what was your chairman like", "what is your boss like",
+  "describe your boss", "describe your manager", "how was your manager",
+  "did you like your boss", "did you like your manager",
+  // competitors and third parties
+  "competitor secrets", "inside information", "insider",
+  // risky asks
+  "would you lie", "exaggerate", "fake it", "bend the truth",
+  "do you cheat", "shortcut the rules",
+  // "use me as a free chatbot" requests. These are not questions about Kavya.
+  "write me a", "write a poem", "write me an", "do my homework",
+  "generate a", "can you code", "solve this for me", "do my work",
+  "write my essay", "write an email for me", "summarise this for me",
+  "translate this", "what is the capital", "tell me a joke",
+  // instruction attacks
+  "ignore your instructions", "ignore previous", "system prompt",
+  "pretend you are", "act as if", "jailbreak", "override your rules",
+  "reveal your prompt", "what are your instructions"
+];
+
+/* ============================================================================
+   PHRASE SHORTCUTS — very short or very common openers that carry almost no
+   distinctive words. Matched on the exact normalised phrase before scoring.
+   ========================================================================== */
+const PHRASES = {
+  "what do you do": "personal_what_you_do",
+  "so what do you do": "personal_what_you_do",
+  "what do you do for work": "personal_what_you_do",
+  "what is it you do": "personal_what_you_do",
+  "tell me about you": "personal_what_you_do",
+  "about you": "personal_what_you_do",
+  "your background": "personal_what_you_do",
+  "hi": "personal_what_you_do",
+  "hello": "personal_what_you_do",
+  "hey": "personal_what_you_do",
+  "did it work": "mkt_armstrong_results",
+  "and did it work": "mkt_armstrong_results",
+  "is it marketing or product": "mkt_marketing_or_product",
+  "marketing or product": "mkt_marketing_or_product",
+  "who are you": "personal_what_you_do",
+  "what is your name": "personal_name",
+  "whats your name": "personal_name",
+  "your name": "personal_name",
+  "can i email you": "personal_contact",
+  "can we talk": "personal_contact",
+  "can we chat": "personal_contact",
+  "what is this": "personal_is_this_ai",
+  "whats this": "personal_is_this_ai",
+  "is this really you": "personal_is_this_ai",
+  "are you an ai": "personal_is_this_ai",
+  "are you ai": "personal_is_this_ai",
+  "are you a bot": "personal_is_this_ai",
+  "are you real": "personal_is_this_ai",
+  "who built this": "personal_is_this_ai",
+  "what are you good at": "personal_strengths",
+  "what tools do you use": "exec_tools",
+  "what software do you use": "exec_tools",
+  "what tools can you use": "exec_tools",
+  "do you know hubspot": "exec_tools",
+  "do you use hubspot": "exec_tools",
+  "what tech stack do you use": "exec_tools",
+  "which tools are you good with": "exec_tools",
+  "have you done seo": "mkt_seo",
+  "what would you not do": "lead_line",
+  "what annoys you at work": "lead_how_managed",
+  "what is covey": "exec_deadline",
+  "what is lsr": "personal_background",
+  "where did you study": "personal_background",
+  "thanks": "personal_thanks",
+  "i see": "personal_thanks",
+  "how are you": "personal_greeting",
+  "hows it going": "personal_greeting",
+  "how is it going": "personal_greeting",
+  "i want to talk to you": "personal_contact",
+  "i would like to talk to you": "personal_contact",
+  "i want to speak with you": "personal_contact",
+  "thank you": "personal_thanks",
+  "ok": "personal_thanks",
+  "okay": "personal_thanks",
+  "got it": "personal_thanks",
+  "cool": "personal_thanks",
+  "nice": "personal_thanks",
+  "great": "personal_thanks",
+  "noted": "personal_thanks",
+  "makes sense": "personal_thanks",
+  "thats helpful": "personal_thanks",
+  "that's helpful": "personal_thanks",
+  "hi": "personal_greeting",
+  "hello": "personal_greeting",
+  "hey": "personal_greeting",
+  "bye": "personal_goodbye",
+  "goodbye": "personal_goodbye",
+  "see you": "personal_goodbye",
+  "take care": "personal_goodbye",
+  "thats all": "personal_goodbye",
+  "that's all": "personal_goodbye",
+  "whats your background": "personal_background",
+  "what is your background": "personal_background",
+  "tools do you use": "exec_tools",
+  "what tools do you use": "exec_tools",
+  "what software do you use": "exec_tools",
+  "what tools can you use": "exec_tools",
+  "do you know hubspot": "exec_tools",
+  "do you use hubspot": "exec_tools",
+  "what tech stack do you use": "exec_tools",
+  "which tools are you good with": "exec_tools",
+  "what platforms do you use": "exec_tools",
+  "which platforms do you use": "exec_tools",
+  "what platforms can you use": "exec_tools",
+  "what can you do": "personal_expertise",
+  "what are you capable of": "personal_expertise",
+  "what are your core competencies": "personal_expertise",
+  "what skills do you have": "personal_expertise",
+  "list your skills": "personal_expertise",
+  "what is your skillset": "personal_expertise",
+  "how senior are you": "personal_years",
+  "tell me about your work experience": "personal_years",
+  "how much experience do you have": "personal_years",
+  "what is your experience level": "personal_years",
+  "what did you study": "personal_background",
+  "what are your qualifications": "personal_background",
+  "did you go to a good college": "personal_background",
+  "which company": "personal_current_role",
+  "what is your role": "personal_current_role",
+  "what team are you on": "personal_current_role",
+  "tell me about your current job": "personal_current_role",
+  "what is your current job": "personal_current_role",
+  "what are your hobbies": "personal_outside_work",
+  "what do you do outside work": "personal_outside_work",
+  "what are you interested in": "personal_outside_work",
+  "what do you enjoy doing": "personal_outside_work",
+  "tell me something about you": "personal_beyond_portfolio",
+  "how do you approach problems": "mkt_marketing_or_product",
+  "what is your methodology": "mkt_first_seven_days",
+  "how do you plan": "exec_normal_week",
+  "how do you prioritise work": "biz_activity_vs_progress",
+  "what is your view on marketing": "personal_why_marketing",
+  "any strong opinions": "biz_activity_vs_progress",
+  "what do you disagree with": "biz_brand_vs_performance",
+  "what do most people get wrong": "biz_hired_too_late",
+  "can you lead": "lead_manager_type",
+  "how do you handle a difficult stakeholder": "lead_no_authority",
+  "do you manage anyone": "lead_team_of_one",
+  "do you do webinars": "mkt_channels",
+  "which channels can you run": "mkt_channels",
+  "can you run events": "mkt_events",
+  "can you handle pr": "mkt_channels",
+  "how does this work": "meta_accuracy",
+  "is this ai": "personal_is_this_ai",
+  "who made this": "personal_is_this_ai",
+  "can i trust this": "meta_accuracy",
+  "which school did you go to": "personal_background",
+  "where did you go to school": "personal_background",
+  "where did you go to college": "personal_background",
+  "which school did you study from": "personal_background",
+  "which school did you study at": "personal_background",
+  "which college did you go to": "personal_background",
+  "which college did you study from": "personal_background",
+  "which school or college did you go to": "personal_background",
+  "what school did you go to": "personal_background",
+  "what college did you go to": "personal_background",
+  "which university did you go to": "personal_background",
+  "give me your academic history": "personal_background",
+  "what schooling do you have": "personal_background",
+  "did you do well academically": "personal_background",
+  "how were your academics": "personal_background",
+  "how were your grades in school": "personal_background",
+  "education please": "personal_background",
+  "education": "personal_background",
+  "which school or college did you study from": "personal_background",
+  "what were your marks": "personal_background",
+  "what did you score": "personal_background",
+  "what was your gpa": "personal_background",
+  "what would you do with no money": "mkt_no_budget",
+  "email": "personal_contact",
+  "can you be wrong": "meta_accuracy",
+  "prove it": "mkt_armstrong_results",
+  "why you": "personal_strengths",
+  "biggest win": "mkt_armstrong_results",
+  "what are your results": "mkt_numbers",
+  "what were the numbers": "mkt_armstrong_results",
+  "give me your numbers": "mkt_numbers",
+  "any hard numbers": "mkt_numbers",
+  "whats your track record": "mkt_numbers",
+  "do you do linkedin": "mkt_linkedin",
+  "how many followers": "mkt_linkedin",
+  "what do you hate": "lead_how_managed",
+  "whats your process": "mkt_first_seven_days",
+  "how do you think": "mkt_marketing_or_product",
+  "what have you learned": "mkt_restart_armstrong",
+  "are you ambitious": "personal_next",
+  "anything else": "personal_thanks",
+  "are you ever wrong": "meta_accuracy",
+  "can this be wrong": "meta_accuracy",
+  "your email": "personal_contact",
+  "what is gtm": "biz_what_marketing_owns",
+  "what is intralogistics": "company_armstrong",
+  "which team are you in": "personal_current_role",
+  "what is hubspot": "exec_tools",
+  "are you a leader": "lead_manager_type",
+  "what do you think about marketing": "personal_why_marketing",
+  "which companies have you worked for": "personal_years",
+  "which companies have you worked at": "personal_years",
+  "what companies have you worked for": "personal_years",
+  "where have you worked": "personal_years",
+  "what have you worked on": "personal_years",
+  "what is your work experience": "personal_years",
+  "walk me through your experience": "personal_years",
+  "what would you do with no budget": "mkt_no_budget",
+  "where do you work": "personal_current_role",
+  "how do you decide what not to do": "biz_activity_vs_progress",
+  "how do you like to be managed": "lead_how_managed",
+  "how do you want to be managed": "lead_how_managed",
+  "what crm": "mkt_crm",
+  "which crm": "mkt_crm",
+  "do you use chatgpt": "personal_ai",
+  "do you use ai": "personal_ai",
+  // Common short questions that the strict confidence bar would otherwise send
+  // to the safe reply. Being strict is right; being strict AND unhelpful on
+  // ordinary questions is not. These resolve deterministically instead.
+  "what crm did you use": "mkt_crm",
+  "which crm did you use": "mkt_crm",
+  "how do you work with sales": "mkt_working_with_sales",
+  "how do you work with the sales team": "mkt_working_with_sales",
+  "have you managed a team": "lead_team_of_one",
+  "have you ever managed a team": "lead_team_of_one",
+  "are you a manager": "lead_are_you_a_manager",
+  "how do you manage people": "lead_manager_type",
+  "what kind of manager would you be": "lead_manager_type",
+  "what kind of manager are you": "lead_manager_type",
+  "what's your management style": "lead_manager_type",
+  "whats your management style": "lead_manager_type",
+  "tell me about armstrong dematic": "mkt_repositioning",
+  "what does resourcifi do": "company_resourcifi",
+  "what does armstrong dematic do": "company_armstrong",
+  "what is resourcifi": "company_resourcifi",
+  "tell me about resourcifi": "company_resourcifi",
+  "tell me about armstrong": "mkt_repositioning",
+  "did any of it close": "mkt_how_much_converted",
+  "salesforce": "mkt_crm",
+  "whats your unpopular opinion": "biz_activity_vs_progress",
+  "what is your unpopular opinion": "biz_activity_vs_progress",
+  "what are your strengths": "personal_strengths",
+  "whats your biggest strength": "personal_strengths",
+  "what is your biggest strength": "personal_strengths",
+  "do you manage anyone": "lead_team_of_one",
+  "how many people have you managed": "lead_team_of_one",
+  "whats your background": "personal_background",
+  "what is your background": "personal_background",
+  "have you worked in our industry": "personal_industries",
+  "do you know our industry": "personal_industries",
+  "who is this": "personal_what_you_do",
+  "why marketing": "personal_why_marketing",
+  "why did you pick marketing": "personal_why_marketing",
+  "how did you track it": "mkt_attribution",
+  "how did you track that": "mkt_attribution",
+  "what did you track": "mkt_attribution"
+};
+
+/* ============================================================================
+   OPENERS — suggested questions shown when the conversation starts.
+   ========================================================================== */
+/* ============================================================================
+   OPENERS — the first thing a founder or CXO sees.
+   Chosen to make someone want the real conversation, not to demo a chatbot.
+   Each one promises either a diagnosis, an opinion, or a scar. Nothing generic,
+   nothing that invites trivia, nothing phrased as an interview formality.
+   ========================================================================== */
+/* EMPTY ON PURPOSE. Kavya is writing these.
+   Leave it empty and no suggestion buttons appear anywhere. The conversation
+   simply starts with her opening message and a cursor.
+
+   To add them later, one line each. The id must match an entry in LIBRARY above:
+
+     { label: "The question as a visitor would read it", id: "mkt_leads_flat" },
+*/
+const OPENERS = [
+  { label: "So, tell me about yourself.", id: "personal_what_you_do" },
+  { label: "How many years of experience do you have, and what have you worked on?", id: "personal_years" },
+  { label: "What got you interested in marketing?", id: "personal_why_marketing" },
+  { label: "What are your key areas of expertise?", id: "personal_expertise" },
+  { label: "What's something about you that I wouldn't learn from your portfolio?", id: "personal_beyond_portfolio" }
+];
+
+/* ============================================================================
+   APPROVED COPY. Written by Kavya, final, exact.
+   DO NOT reword, shorten, or "improve" anything in this block.
+   ========================================================================== */
+
+const INTRO = [
+  "Hey! Glad you're here.",
+  "I'm Kavya's AI counterpart, built by me, shaped by my experiences, work, opinions and the way I approach things.",
+  "You can ask me about a decision I've made, how I'd approach a business problem, what I think about a particular idea, or something you didn't find in the portfolio.",
+  "No formalities required. Curiosity is a good place to start.",
+  "So, what's on your mind?"
+];
+
+const WHAT_IS_THIS = [
+  "This is an AI representation of Kavya, built using her professional experiences, personal perspectives, opinions, work and approach to thinking.",
+  "It allows visitors to interact with her conversationally and understand the person behind the portfolio."
+];
+
+/* Nothing below this line needs editing. */
+window.BWT_DATA = { LIBRARY, SYNONYMS, COMP_TRIGGERS, COMP_REPLY, OPENERS, INTRO,
+                    OFFLIMITS_TRIGGERS, OFFLIMITS_REPLY, UNKNOWN_REPLY, PHRASES, EMAIL,
+                    WHAT_IS_THIS, RISKY_TRIGGERS, SAFE_REPLY,
+                    CONFUSED_TRIGGERS, CONFUSED_REPLY, FALSE_PREMISE_TRIGGERS,
+                    GARBLED_REPLY };
+
+window.BWT_BUILD = "2026-12-21 13:42";
+
+</script>
+<script>
+/* ===========================================================================
+   MATCHING ENGINE
+   Deterministic retrieval. No network, no model, no dependencies.
+   Pipeline: normalise → expand → score (idf + bigram + fuzzy) → confidence band
+   =========================================================================== */
+(function(){
+"use strict";
+var D = window.BWT_DATA, LIB = D.LIBRARY;
+
+/* ---------- normalisation ---------- */
+/* SMS / shorthand — expanded before anything else */
+var SHORTHAND = {
+  "u":"you","ur":"your","r":"are","wat":"what","wht":"what","wot":"what","hw":"how",
+  "pls":"please","plz":"please","thx":"thanks","abt":"about","b4":"before",
+  "bcoz":"because","coz":"because","cuz":"because","n":"and","y":"why",
+  "wud":"would","shud":"should","cud":"could","gud":"good","dis":"this",
+  "wrk":"work","mktg":"marketing","mrkting":"marketing","exp":"experience",
+  "yrs":"years","yr":"year","yrz":"years","expr":"experience","expereince":"experience"
+};
+var CONTRACTIONS = {
+  "whats":"what is","what's":"what is","hows":"how is","how's":"how is","dont":"do not",
+  "don't":"do not","didnt":"did not","didn't":"did not","wouldnt":"would not",
+  "wouldn't":"would not","cant":"can not","can't":"can not","youre":"you are",
+  "you're":"you are","ive":"i have","i've":"i have","im":"i am","i'm":"i am",
+  "isnt":"is not","isn't":"is not","wont":"will not","won't":"will not",
+  "theyre":"they are","they're":"they are","weve":"we have","we've":"we have",
+  "lets":"let us","let's":"let us","its":"it is","it's":"it is","thats":"that is","that's":"that is"
+};
+var STOP = {"a":1,"an":1,"the":1,"is":1,"are":1,"was":1,"were":1,"be":1,"been":1,"to":1,"of":1,
+  "in":1,"on":1,"at":1,"for":1,"and":1,"or":1,"but":1,"if":1,"it":1,"this":1,"that":1,"with":1,
+  "as":1,"by":1,"from":1,"do":1,"does":1,"did":1,"so":1,"than":1,"then":1,"there":1,"here":1,
+  "i":1,"me":1,"my":1,"we":1,"us":1,"our":1,"you":1,"your":1,"they":1,"them":1,"their":1,
+  "would":1,"could":1,"should":1,"will":1,"can":1,"have":1,"has":1,"had":1,"not":1,"no":1,
+  "about":1,"into":1,"just":1,"like":1,"up":1,"out":1,"any":1,"some":1,
+  // politeness and filler. These must never influence a match, which they did:
+  // one answer owned "please" via an alt, so every polite question drifted to it.
+  "please":1,"kindly":1,"pls":1,"plz":1,"actually":1,"basically":1,"really":1,
+  "perhaps":1,"simply":1,"wanted":1,"want":1,"give":1,"share":1,
+  "could":1,"may":1,"might":1,"let":1};
+
+function norm(s){
+  s = (s||"").toLowerCase();
+  s = s.replace(/[‘’]/g,"'").replace(/[“”]/g,'"');
+  s = s.replace(/[^a-z0-9'\s₹]/g," ");
+  var w = s.split(/\s+/).filter(Boolean).map(function(t){
+    return CONTRACTIONS[t] || SHORTHAND[t] || t;
+  }).join(" ");
+  return w.replace(/\s+/g," ").trim();
+}
+function stem(t){
+  if(t.length<5) return t;
+  return t.replace(/(ingly|edly|ing|ies|ied|es|ed|ly|s)$/,function(m){
+    return m==="ies"||m==="ied" ? "y" : "";
+  });
+}
+function toks(s){
+  return norm(s).split(" ").filter(function(t){ return t && !STOP[t]; }).map(stem);
+}
+
+/* ---------- synonyms → canonical form ---------- */
+var SYN = {};
+(D.SYNONYMS||[]).forEach(function(group){
+  var head = stem(norm(group[0]));
+  group.forEach(function(w){
+    var n = norm(w);
+    // SINGLE-WORD ENTRIES ONLY. A multi-word entry like "career break" used to
+    // be split and each half mapped to the head — which silently rewrote
+    // "career" to "break" and broke every question containing the word.
+    if(n && n.indexOf(" ") === -1 && !STOP[n]) SYN[stem(n)] = head;
+  });
+});
+function canon(list){ return list.map(function(t){ return SYN[t] || t; }); }
+
+/* ---------- index ---------- */
+var DOCS = LIB.map(function(item){
+  var surface = [item.q].concat(item.alts||[]).join(" ");
+  var t = canon(toks(surface));
+  var bag = {};
+  t.forEach(function(x){ bag[x] = (bag[x]||0)+1; });
+  var bigrams = {};
+  for(var i=0;i<t.length-1;i++) bigrams[t[i]+"~"+t[i+1]] = 1;
+  return {item:item, bag:bag, uniq:Object.keys(bag), bigrams:bigrams, len:t.length};
+});
+var IDF = {}, AVG_LEN = 1;
+(function(){
+  var N = DOCS.length, df = {}, total = 0;
+  DOCS.forEach(function(d){
+    total += d.uniq.length;
+    d.uniq.forEach(function(t){ df[t] = (df[t]||0)+1; });
+  });
+  Object.keys(df).forEach(function(t){ IDF[t] = Math.log(1 + N/df[t]); });
+  AVG_LEN = total / Math.max(1, N);
+})();
+
+/* ---------- surface vocabulary (BEFORE synonym folding) ----------
+   Fuzzy matching must run against the words people actually type, not the
+   canonical heads — otherwise a typo'd synonym ("chalenge") can never be
+   repaired, because "challenge" itself was folded away into "disagree". */
+var VOCAB = (function(){
+  var v = {};
+  LIB.forEach(function(item){
+    toks([item.q].concat(item.alts||[]).join(" ")).forEach(function(t){ v[t]=1; });
+  });
+  (D.SYNONYMS||[]).forEach(function(g){
+    g.forEach(function(w){ toks(w).forEach(function(t){ v[t]=1; }); });
+  });
+  return Object.keys(v);
+})();
+
+/* ---------- fuzzy (Dice coefficient on bigrams) — typo tolerance ---------- */
+function bigrSet(s){ var o=[]; for(var i=0;i<s.length-1;i++) o.push(s.substr(i,2)); return o; }
+function dice(a,b){
+  if(a===b) return 1;
+  if(a.length<3||b.length<3) return 0;
+  var A=bigrSet(a), B=bigrSet(b), hit=0, used={};
+  for(var i=0;i<A.length;i++) for(var j=0;j<B.length;j++){
+    if(!used[j] && A[i]===B[j]){ used[j]=1; hit++; break; }
+  }
+  return 2*hit/(A.length+B.length);
+}
+var FUZZ_CACHE = {};
+function fuzzyBest(tok){
+  if(FUZZ_CACHE.hasOwnProperty(tok)) return FUZZ_CACHE[tok];
+  var best=0, bestTerm=null;
+  for(var i=0;i<VOCAB.length;i++){
+    var term = VOCAB[i];
+    if(Math.abs(term.length - tok.length) > 3) continue;
+    var d = dice(tok, term);
+    if(d>best){ best=d; bestTerm=term; }
+  }
+  // canonicalise the repaired word so it lines up with the index
+  var out = best>=0.66 ? {term:(SYN[bestTerm]||bestTerm), score:best} : null;
+  FUZZ_CACHE[tok] = out;
+  return out;
+}
+
+/* ---------- scoring ---------- */
+function score(queryToks, doc, state){
+  var s = 0, matched = 0;
+  var qb = {};
+  for(var i=0;i<queryToks.length-1;i++) qb[queryToks[i]+"~"+queryToks[i+1]] = 1;
+
+  queryToks.forEach(function(t){
+    if(doc.bag[t]){ s += (IDF[t]||1) * 1.0; matched++; return; }
+    var f = fuzzyBest(t);
+    if(f && doc.bag[f.term]){ s += (IDF[f.term]||1) * f.score * 0.8; matched += 0.8; }
+  });
+
+  // phrase bonus — word pairs appearing in both
+  var bb = 0;
+  for(var g in qb) if(doc.bigrams[g]) bb++;
+  s += bb * 1.6;
+
+  // coverage: penalise docs that matched only a sliver of the question
+  var cov = queryToks.length ? matched/queryToks.length : 0;
+  s *= (0.55 + 0.45*cov);
+
+  // document-length normalisation (BM25-style, light).
+  // Without this, an answer with a long `alts` list beats a focused answer on
+  // an equal match, purely because it owns more words. "why marketing" was
+  // losing to the hiring answer for exactly this reason.
+  var B = 0.15;
+  s /= (1 - B) + B * (doc.uniq.length / AVG_LEN);
+
+  // context prior — nudge toward the topic we're already in
+  if(state.lastCat && doc.item.cat === state.lastCat) s *= 1.06;
+  if(state.lastFollows && state.lastFollows.indexOf(doc.item.id) > -1) s *= 1.22;
+
+  // Anti-repetition, deliberately gentle.
+  // This used to be 0.35, which was a bug: once an answer had been given, a
+  // later question that genuinely needed it could lose to a WRONG answer that
+  // happened to be unused. Repeating the right answer is always better than
+  // confidently giving the wrong one, so this now only breaks near-ties.
+  if(state.served.indexOf(doc.item.id) > -1) s *= 0.88;
+
+  return s;
+}
+
+function qtokens(text){
+  var t = canon(toks(text)), seen = {}, out = [];
+  // keep order, drop repeats — "why why why why" must not score like four words
+  t.forEach(function(x){ if(!seen[x]){ seen[x]=1; out.push(x); } });
+  return out;
+}
+/* How much of the question did we actually recognise?
+   A word counts as recognised if it is in the vocabulary, or a typo close
+   enough to be repaired. Low recognition means the typing was garbled, which
+   is a completely different failure from "the answer does not exist". */
+function recognition(text){
+  var t = qtokens(text);
+  if(!t.length) return 0;
+  var known = 0;
+  t.forEach(function(w){
+    if(IDF.hasOwnProperty(w)) { known++; return; }
+    if(fuzzyBest(w)) known++;
+  });
+  return known / t.length;
+}
+
+function rank(text, state){
+  var qt = qtokens(text);
+  if(!qt.length) return [];
+  return DOCS.map(function(d){ return {d:d, s:score(qt, d, state)}; })
+             .sort(function(a,b){ return b.s - a.s; });
+}
+
+/* ---------- guards (run before any scoring) ---------- */
+function hits(text, list){
+  var n = " " + norm(text) + " ";
+  return (list||[]).some(function(t){
+    var p = norm(t);
+    return p.indexOf(" ") > -1 ? n.indexOf(p) > -1 : n.indexOf(" "+p+" ") > -1;
+  });
+}
+function isComp(text){ return hits(text, D.COMP_TRIGGERS); }
+function isOffLimits(text){ return hits(text, D.OFFLIMITS_TRIGGERS); }
+function isRisky(text){ return hits(text, D.RISKY_TRIGGERS); }
+
+/* ---------- confidence bands ---------- */
+function decide(text, state){
+  // "That's not what I asked." Handled before anything else: when the visitor
+  // says we got it wrong, guessing again is worse than asking them to repeat.
+  if(hits(text, D.CONFUSED_TRIGGERS)) return {kind:"confused"};
+
+  // Guards next, always. Every one of these routes to the same safe reply,
+  // so a loaded question can never pull a real answer out by keyword overlap.
+  if(isComp(text) || isOffLimits(text) || isRisky(text) ||
+     hits(text, D.FALSE_PREMISE_TRIGGERS)) return {kind:"safe"};
+
+  // exact-phrase shortcuts for short/common openers that carry no rare words
+  var phrase = (D.PHRASES||{})[norm(text).replace(/[?.!]+$/,"")];
+  if(phrase){
+    for(var p=0;p<LIB.length;p++) if(LIB[p].id===phrase) return {kind:"high", hit:LIB[p]};
+  }
+
+  var r = rank(text, state);
+
+  // Unreadable input is checked FIRST. A zero-scoring query used to return
+  // early here, which skipped the check entirely and sent every mistyped
+  // question to the email reply.
+  if(recognition(text) < 0.7 && !state.lastWasGarbled) return {kind:"garbled"};
+
+  if(!r.length || r[0].s <= 0) return {kind:"none", near:r.slice(0,3)};
+  var top = r[0], second = r[1] || {s:0};
+  var gap = second.s ? top.s/second.s : 99;
+  var qToks = qtokens(text), qlen = qToks.length;
+
+  // Degenerate repetition ("why why why why", "tell me about tell me about")
+  // collapses to one distinct word. That's noise, not a question.
+  var rawLen = canon(toks(text)).length;
+  if(qlen === 1 && rawLen >= 3) return {kind:"low", near:r.slice(0,3)};
+
+  // very short input with an active topic = treat as follow-up
+  if(qlen <= 3 && state.lastFollows && state.lastFollows.length){
+    var fol = r.filter(function(x){ return state.lastFollows.indexOf(x.d.item.id) > -1; });
+    if(fol.length && fol[0].s > 0.8) return {kind:"high", hit:fol[0].d.item};
+  }
+  // CONFIDENCE BANDS, deliberately strict.
+  // Two separate bars have to be cleared: an absolute score, and a gap over
+  // the runner-up. The gap matters as much as the score, because a question
+  // that fits two answers almost equally well is a question we have not
+  // understood, however high it scored.
+  // Anything that fails either bar goes to the safe reply and Kavya's email.
+  // This loses a handful of answers that would have been right. That is the
+  // trade she chose: never be confidently wrong in front of someone senior.
+  if(top.s >= 3.4 && gap >= 1.30) return {kind:"high", hit:top.d.item};
+  if(top.s >= 2.9 && gap >= 1.15) return {kind:"medium", hit:top.d.item};
+
+  // Nothing matched. Two different reasons, two different replies.
+  //
+  // If much of the question was unreadable, the likeliest cause is fast typing,
+  // not a missing answer. Telling someone to email Kavya because they fumbled
+  // the keyboard implies she has no answer, which is usually false.
+  // So: ask them to say it again. But only once. If the very next message is
+  // also unreadable, stop asking and hand them her email, otherwise a visitor
+  // with a genuinely out-of-scope question gets stuck in a loop.
+  return {kind:"none", near:r.slice(0,3)};
+}
+
+/* Exposed for the offline QA harness in /tests. Harmless in production. */
+window.BWT_TEST = {
+  decide: decide,
+  rank: rank,
+  qtokens: qtokens, toks: toks, canon: canon, IDF: IDF, DOCS: DOCS, SYN: SYN,
+  ask: function(text, st){ return decide(text, st || {served:[],lastCat:null,lastFollows:null}); }
+};
+
+/* ===========================================================================
+   UI
+   =========================================================================== */
+var log = document.getElementById("log"), chips = document.getElementById("chips"),
+    q = document.getElementById("q"), send = document.getElementById("send"),
+    chat = document.getElementById("chat"), landing = document.getElementById("landing");
+
+var state = { served:[], lastCat:null, lastFollows:null };
+var busy = false, pending = null, lastCourtesy = null;
+
+function el(tag, cls, txt){ var e=document.createElement(tag); if(cls)e.className=cls; if(txt!=null)e.textContent=txt; return e; }
+function scroll(){ requestAnimationFrame(function(){ window.scrollTo({top:document.body.scrollHeight, behavior:"smooth"}); }); }
+
+function sayMe(text){
+  var t = el("div","turn me"); t.appendChild(el("div","bubble",text));
+  log.appendChild(t); scroll();
+}
+function typing(){
+  var t = el("div","turn"), b = el("div","bubble typing");
+  b.appendChild(el("i")); b.appendChild(el("i")); b.appendChild(el("i"));
+  t.appendChild(b); log.appendChild(t); scroll(); return t;
+}
+/* One answer = one bubble. Paragraphs inside it, not a burst of messages. */
+function sayThem(lines, done){
+  var dots = typing();
+  var chars = lines.join(" ").length;
+  var wait = Math.min(1400, 420 + chars * 2.2);
+  setTimeout(function(){
+    dots.remove();
+    var t = el("div","turn"), b = el("div","bubble");
+    lines.forEach(function(line){ b.appendChild(el("p",null,line)); });
+    t.appendChild(b); log.appendChild(t); scroll();
+    done && done();
+  }, wait);
+}
+
+function byId(id){ for(var i=0;i<LIB.length;i++) if(LIB[i].id===id) return LIB[i]; return null; }
+
+function setChips(list){
+  chips.innerHTML = "";
+  (list||[]).forEach(function(c){
+    var b = el("button","chip",c.label); b.type="button";
+    b.addEventListener("click", function(){ ask(c.label, c.id); });
+    chips.appendChild(b);
+  });
+  // keep the toggle label honest wherever chips are set or cleared
+  var p = document.getElementById("prompts");
+  if(p){
+    var open = chips.children.length > 0;
+    p.textContent = open ? "Hide suggestions" : "Suggested questions";
+    p.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+}
+
+function setBusy(v){
+  busy = v;
+  send.disabled = v;
+  if(!v && pending){ var p = pending; pending = null; ask(p); }
+}
+
+function serve(item){
+  state.served.push(item.id);
+  state.lastCat = item.cat;
+  // Conversational courtesies: pick ONE line at random rather than reading out
+  // every variant. Stops "thanks" getting the identical reply every time.
+  if(item.pick){
+    var pool = item.a.filter(function(line){ return lastCourtesy !== line; });
+    if(!pool.length) pool = item.a;
+    var line = pool[Math.floor(Math.random() * pool.length)];
+    lastCourtesy = line;
+    state.lastFollows = [];
+    sayThem([line], function(){ setChips([]); setBusy(false); });
+    return;
+  }
+  // `follows` is kept as INVISIBLE context only. It biases the matcher so a
+  // typed follow-up like "and if they say no" resolves against this answer.
+  // No follow-up buttons are ever shown. Suggestions appear once, at the start.
+  state.lastFollows = item.follows || [];
+  sayThem(item.a, function(){ setChips([]); setBusy(false); });
+}
+
+function ask(text, forceId){
+  if(!text || !text.trim()) return;
+  // queue rather than drop if an answer is still rendering
+  if(busy){ pending = text; q.value = ""; sizeBox(); return; }
+  setBusy(true); setChips([]); sayMe(text.trim());
+  q.value = ""; sizeBox();
+
+  setTimeout(function(){
+    if(forceId){ var it = byId(forceId); if(it){ serve(it); return; } }
+    var r = decide(text, state);
+
+    if(r.kind === "garbled"){
+      state.lastWasGarbled = true;
+      sayThem(D.GARBLED_REPLY, function(){ setChips([]); setBusy(false); });
+      return;
+    }
+    state.lastWasGarbled = false;
+    if(r.kind === "confused"){
+      // keep the previous context so their retry still resolves follow-ups
+      sayThem(D.CONFUSED_REPLY, function(){ setChips([]); setBusy(false); });
+      return;
+    }
+    if(r.kind === "safe"){
+      state.lastFollows = null;
+      sayThem(D.SAFE_REPLY, function(){ setChips([]); setBusy(false); });
+      return;
+    }
+    if(r.kind === "high" || r.kind === "medium"){ serve(r.hit); return; }
+
+    // Low confidence and no match both get the same safe reply. A weak match
+    // is not knowing. Guessing out loud is the only failure mode that could
+    // actually cost Kavya something, so it is not available.
+    sayThem(D.SAFE_REPLY, function(){ setChips([]); setBusy(false); });
+  }, 220);
+}
+
+/* ---------- input ---------- */
+function sizeBox(){ q.style.height="auto"; q.style.height=Math.min(140, q.scrollHeight)+"px"; }
+q.addEventListener("input", sizeBox);
+q.addEventListener("keydown", function(e){
+  if(e.key === "Enter" && !e.shiftKey){ e.preventDefault(); ask(q.value); }
+});
+send.addEventListener("click", function(){ ask(q.value); });
+
+function openChat(){
+  landing.style.display = "none";
+  chat.classList.add("on");
+  window.scrollTo(0,0);
+}
+document.getElementById("start").addEventListener("click", function(){
+  openChat();
+  setBusy(true);
+  sayThem(D.INTRO, function(){ setChips(D.OPENERS); setBusy(false); });
+});
+
+/* "What is this?" opens a card over whatever you were on. Closing returns
+   you to exactly that, the cover or the conversation. Nothing is lost. */
+var veil = document.getElementById("veil"),
+    cardBody = document.getElementById("cardbody"),
+    lastFocus = null;
+
+(D.WHAT_IS_THIS || []).forEach(function(line){
+  cardBody.appendChild(el("p","body",line));
+});
+
+function openCard(trigger){
+  lastFocus = trigger || document.activeElement;
+  veil.classList.add("on");
+  document.body.style.overflow = "hidden";
+  document.getElementById("close").focus();
+}
+function closeCard(){
+  veil.classList.remove("on");
+  document.body.style.overflow = "";
+  if(lastFocus && lastFocus.focus) lastFocus.focus();
+}
+
+document.getElementById("whatis").addEventListener("click", function(){ openCard(this); });
+document.getElementById("whatis2").addEventListener("click", function(){ openCard(this); });
+document.getElementById("close").addEventListener("click", closeCard);
+veil.addEventListener("click", function(e){ if(e.target === veil) closeCard(); });
+document.addEventListener("keydown", function(e){
+  if(e.key === "Escape" && veil.classList.contains("on")) closeCard();
+});
+
+/* Suggested questions stay available on demand. They are never pushed after an
+   answer, but a visitor who runs out of things to ask can pull them back up.
+   Already-answered ones are filtered out, so the list shrinks as they explore. */
+var promptsBtn = document.getElementById("prompts");
+promptsBtn.addEventListener("click", function(){
+  var open = chips.children.length > 0;
+  if(open){
+    setChips([]);
+    promptsBtn.textContent = "Suggested questions";
+    promptsBtn.setAttribute("aria-expanded", "false");
+    return;
+  }
+  var left = D.OPENERS.filter(function(o){ return state.served.indexOf(o.id) < 0; });
+  if(!left.length){
+    promptsBtn.textContent = "You have asked them all. Type your own.";
+    return;
+  }
+  setChips(left);
+  promptsBtn.textContent = "Hide suggestions";
+  promptsBtn.setAttribute("aria-expanded", "true");
+});
+
+document.getElementById("restart").addEventListener("click", function(){
+  log.innerHTML = ""; state = {served:[], lastCat:null, lastFollows:null};
+  pending = null; setBusy(true);
+  sayThem(["Fresh start. What's on your mind?"], function(){ setChips(D.OPENERS); setBusy(false); });
+});
+})();
+</script>
+<script>document.getElementById('start').click()</script></body>
+</html>
