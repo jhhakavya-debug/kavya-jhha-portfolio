@@ -1,0 +1,862 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Campaign Command Centre</title><style>:root{--ink:#20242c;--side:#22252b;--sky:#fff2e7;--accent:#b84005;--muted:#575f6a;--line:#e7e3e0;--bg:#fcfbf8;--font:"Helvetica Neue",Arial,sans-serif;--warm:#837a78}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--font)}
+button,select,input,textarea{font:inherit;color:inherit;background:white;border:1px solid var(--line);border-radius:9px;padding:9px 13px;max-width:100%;min-width:0}
+button,select,summary{cursor:pointer}
+button{font-size:14px;line-height:1.4;font-weight:500;transition:background .15s,border-color .15s;overflow-wrap:anywhere}
+button:hover{background:var(--sky);border-color:#ebaf87}
+button:focus-visible,select:focus-visible,input:focus,textarea:focus{outline:3px solid #f98b4e;outline-offset:2px}
+.primary{background:var(--accent);border-color:transparent;color:white}
+.primary:hover{background:var(--ink)}
+aside{width:232px;position:fixed;inset:0 auto 0 0;background:#fff;border-right:1px solid var(--line);color:var(--ink);padding:25px 17px 16px;display:flex;flex-direction:column;overflow:auto}
+.brand{font-size:25px;font-weight:600;letter-spacing:-1px;display:flex;align-items:center;gap:11px;padding:0 10px 25px}
+.brand span{color:var(--muted);font-size:12px;letter-spacing:1px}
+.brand i{height:27px;width:29px;transform:skew(-18deg);background:repeating-linear-gradient(90deg,var(--sky) 0 7px,transparent 7px 11px);clip-path:polygon(0 57%,34% 57%,34% 28%,68% 28%,68% 0,100% 0,100% 100%,0 100%)}
+aside button,aside select{background:transparent;border-color:transparent;color:var(--ink);width:100%;text-align:left;display:flex;align-items:center;gap:12px;padding:10px 12px}
+aside button:hover,aside .active{background:var(--sky);color:var(--accent);border-color:transparent}
+aside .active svg{color:var(--accent)}
+aside small,.switch{color:var(--muted)}
+aside select{background:#fff;border-color:var(--line);color:var(--ink);margin-top:6px;font-size:14px}
+aside .new{color:var(--accent);padding-top:9px}
+nav small,footer small{display:block;margin:19px 12px 7px}
+footer{margin-top:auto;padding-top:24px}
+footer button{font-size:13px}
+main{margin-left:232px}
+header,.row,.actions,.hero,.line{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header{padding:18px 4.5%;border-bottom:1px solid var(--line);background:white;font-size:14px;overflow-wrap:anywhere}
+header span{margin:0 8px;color:#988e94}
+.wrap{max-width:1410px;margin:auto;padding:34px 4.5% 64px}
+.row,.actions{flex-wrap:wrap}
+.actions{gap:7px;justify-content:flex-start}
+h1,h2,h3,p{margin:0;overflow-wrap:anywhere}
+h1{font-size:clamp(32px,3.3vw,51px);letter-spacing:-.045em;line-height:1.13;margin-top:7px}
+h2{font-size:20px;letter-spacing:-.6px;line-height:1.25}
+h3{font-size:16px;margin:8px 0}
+p,sub{color:var(--muted)}
+p{margin:13px 0 6px}
+small,.switch{font-size:11px;text-transform:uppercase;letter-spacing:1.3px;font-weight:600}
+main small{color:var(--muted)}
+.intro{margin-bottom:26px}
+.flag,.gold,.hold{background:#fff0d9;color:#874b11;border-color:#f1d9b3}
+.hero{background:var(--sky);border-radius:17px;position:relative;overflow:hidden;padding:26px 30px;isolation:isolate}
+.hero small{color:var(--accent)}
+.hero h2{font-size:29px;margin:6px 0;letter-spacing:-1px}
+.hero button{background:var(--side);color:white;padding:12px 18px;flex-shrink:0}
+.grid{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(290px,1fr);gap:20px}
+section,dialog,article{border-radius:16px;border:1px solid var(--line);background:white;padding:23px;min-width:0}
+section{margin-top:20px}
+section>.row,dialog>.row{margin-bottom:16px}
+.link,.task,.line{color:var(--accent);background:transparent;border:none;text-align:left;padding:5px 2px}
+.link:hover,.task:hover{color:var(--ink);text-decoration:underline;background:transparent}
+.week{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin:20px 0}
+.week button{padding:12px 1px 8px;border:0}
+.week small{display:block;font-size:10px;letter-spacing:.5px}
+.week strong{font-size:21px;margin:3px 0}
+.week .today{background:var(--side);color:white}
+.today small{color:var(--sky)}
+em{display:flex;gap:3px;justify-content:center;height:6px}
+em i{background:var(--accent);width:6px;height:6px;border-radius:50%}
+em .amber,.orange i{background:var(--warm)}
+.line{padding:15px 2px;border-top:1px solid var(--line);border-radius:0;color:var(--ink);width:100%;line-height:1.55}
+.grow{flex:1}
+sub{display:block;font-size:12px}
+.avatar{border-radius:50%;background:var(--sky);width:33px;height:33px;display:grid;place-items:center;color:var(--accent)}
+time{font-size:13px;min-width:48px;text-align:right;color:var(--muted)}
+.pill{display:inline-block;font-size:12px;padding:4px 9px;border-radius:20px;font-weight:500}
+.pill:not(.gold,.red){background:var(--sky);color:var(--accent)}
+.red,.danger,#error{color:#a33529}
+.red{background:#fee6df}
+strong{display:block;font-size:26px;letter-spacing:-.8px}
+strong small{font-size:14px;letter-spacing:0;font-weight:400}
+.bar{height:8px;border-radius:10px;overflow:hidden;background:#efecea;margin:9px 0 17px}
+.bar i{height:100%;display:block;background-color:var(--accent);border-radius:inherit}
+.bar.orange i{background:var(--warm)}
+dl{display:grid;grid-template-columns:1fr 2fr;gap:16px}dt{color:var(--muted)}dd{margin:0;overflow-wrap:anywhere}
+.scroll{overflow:auto}
+table{border-collapse:collapse;width:100%;font-size:14px;text-align:left}
+th,td{padding:13px 10px;border-bottom:1px solid var(--line);min-width:105px;overflow-wrap:anywhere}
+th{color:var(--muted);font-size:12px;background:var(--bg);white-space:nowrap}
+.cards,.kpis,.board,.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:14px}
+.cards article{background:var(--bg)}
+.board{margin-top:22px;grid-template-columns:repeat(4,minmax(0,1fr))}
+.lane{background:#f2efed;border-radius:14px;padding:12px;min-height:320px}
+.lane article{padding:13px;margin-bottom:12px;border-radius:11px;cursor:grab}
+.task{font-size:15px;font-weight:600;color:var(--ink)}
+.lane p{font-size:13px;margin:6px 0}
+.lane select{font-size:12px;padding:6px;margin-top:9px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);min-width:710px}
+.cal>div{border:1px solid var(--line);padding:5px;min-height:106px;min-width:0}
+.cal small{text-align:center;padding-bottom:9px}
+.cal .now{box-shadow:inset 0 0 0 2px var(--accent)}
+.dim{background:var(--bg);color:#817a7c}
+.chip{display:block;text-align:left;width:100%;font-size:12px;padding:5px;border:0;margin-bottom:4px;background:var(--sky)}
+.chip.asset{background:var(--sky);color:var(--accent)}.chip.done{background:#f4f2ef;color:#676064}.chip.hold{background:#ffead1}
+.kpis{grid-template-columns:repeat(auto-fit,minmax(158px,1fr));margin-top:22px}
+.kpis div{border-top:1px solid var(--line);padding:13px 0}
+dialog{width:min(640px,94vw);max-height:90dvh;color:var(--ink);padding:28px}
+dialog::backdrop{background:#241f2476;backdrop-filter:blur(3px)}
+.form{grid-template-columns:1fr 1fr}
+label{display:block;font-size:13px;font-weight:500;min-width:0}
+input,select,textarea{display:block;width:100%;margin-top:6px;font-size:15px;font-weight:400}
+textarea{resize:vertical;line-height:1.55}
+.wide{grid-column:1/-1}
+#error{margin:16px 0}
+pre,#paper{white-space:pre-wrap;overflow-wrap:anywhere;font:inherit}
+#paper{display:none}
+#notice:not(:empty){position:fixed;bottom:18px;right:18px;background:var(--ink);color:white;padding:13px 20px;border-radius:10px}
+@media(max-width:1150px){.board{grid-template-columns:1fr 1fr}.grid{grid-template-columns:1fr}.grid>div+div{display:grid;grid-template-columns:1fr 1fr;gap:15px}.grid{gap:0}}
+@media(max-width:820px){
+aside{position:static;width:100%;display:grid;grid-template-columns:1fr auto;gap:10px;padding:12px 16px}
+.brand{font-size:21px;padding:0}.brand span,.switch,nav small,footer small{font-size:0}
+.switch{grid-row:2;grid-column:1/-1}.switch select{margin:0;padding:7px}
+aside .new{grid-row:1;grid-column:2;width:auto;padding:3px}
+nav,footer{grid-column:1/-1;display:flex;overflow:auto;padding:0;gap:5px}
+nav small{display:none}nav button,footer button{white-space:nowrap;width:auto;font-size:13px;padding:7px 9px}
+footer small{display:none}footer button{padding:2px 5px}
+main{margin:0}header{padding:12px 4%;flex-wrap:wrap}header>div:first-child{font-size:0}header .pill{margin:0}
+.wrap{padding:22px 4%}.hero{padding:20px;align-items:flex-start;flex-direction:column}.hero h2{font-size:24px}
+section,dialog{padding:16px}.grid>div+div,.form,.board{grid-template-columns:1fr}.grid>div+div{gap:0}
+.line{gap:7px}.avatar{display:none}.pill{padding:3px 6px;font-size:11px}.week{gap:1px}.week small{font-size:9px}
+.lane{min-height:120px}.actions{gap:4px}button{padding:9px 10px}input,select,textarea{font-size:16px}
+}
+@media print{#app,dialog,#notice{display:none!important}#paper{display:block;font-size:11pt;border:0;padding:0}body{background:white}}
+#mobilePage{display:none}
+@media(max-width:820px){
+nav{display:none}
+#mobilePage{display:block;grid-column:1/-1;background:var(--sky);color:var(--side);font-weight:600;margin:0;padding:8px}
+aside{grid-template-columns:minmax(0,1fr) auto}
+footer button{flex:none}
+footer{gap:13px}
+}
+@media(min-width:821px) and (max-height:820px){
+aside{padding:16px 15px 10px}.brand{padding-bottom:12px}
+nav small,footer small{margin:11px 12px 5px}
+aside button{padding:7px 10px}footer{padding-top:13px}
+}
+.hint{margin:0 0 18px;font-size:14px}
+
+nav{margin-top:24px}nav button{margin-bottom:4px}
+.brand span{font-size:10px;text-transform:uppercase;letter-spacing:1.1px}
+.summary{font-size:17px;margin:-12px 0 24px;color:#554f54;max-width:760px}
+.tabs{display:flex;gap:6px;border-bottom:1px solid var(--line);margin:0 0 20px}
+.tabs button{background:transparent;border:0;border-radius:0;padding:10px 15px;color:var(--muted)}
+.tabs button.chosen{color:var(--accent);box-shadow:inset 0 -3px var(--accent);font-weight:600}
+.fold{margin-top:16px;border:1px solid var(--line);background:white;border-radius:12px;overflow:hidden}
+.fold>summary{padding:16px 20px;font-weight:500;color:var(--accent)}
+.fold>summary:hover{background:var(--sky)}
+.fold>section{border:0;margin:0;border-radius:0;padding-top:10px}
+.fold>p,.fold>.form,.fold>.kpis{margin:0 20px 18px}
+.form .fold{margin-top:0}
+.form .fold>summary{font-size:14px}
+form>.row{position:sticky;bottom:-28px;background:white;padding:14px 0;z-index:1;border-top:1px solid var(--line)}
+.kpis{grid-template-columns:repeat(4,minmax(0,1fr))}
+.kpis strong{overflow-wrap:anywhere}
+.grid .line{min-height:68px}
+.grid section{height:calc(100% - 20px)}
+@media(max-width:1150px){.grid>div+div{display:block}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:820px){.brand span{display:none}.summary{font-size:15px}.intro{gap:10px}.tabs button{padding:8px 12px}.fold>summary{padding:13px}.hero{gap:14px}form>.row{bottom:-16px}.fold>.form{margin:0 10px 14px}.kpis strong{font-size:21px}}
+
+.linked{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;margin-bottom:15px;background:var(--bg);border-radius:10px;font-size:14px}
+.brand span{letter-spacing:.6px}
+@media(max-width:820px){
+aside{grid-template-columns:minmax(0,1fr) minmax(0,1fr);padding:10px 14px;gap:8px}
+aside .new{justify-self:end}
+.switch{grid-row:2;grid-column:1}
+#mobilePage{grid-column:2;grid-row:2}
+.switch select,#mobilePage{font-size:14px;height:38px}
+footer{justify-content:space-between}
+header{padding:8px 4%}.wrap{padding-top:18px}
+.summary{margin:-10px 0 17px}
+}
+aside .brand{display:block;font-size:21px;line-height:1.13;letter-spacing:-.55px;padding:0 6px 20px}
+aside .brand b{font-weight:600}
+aside .brand span{display:block;color:var(--muted);font-size:12px;line-height:1.4;font-weight:400;text-transform:none;letter-spacing:0;margin-top:7px}
+@media(max-width:820px){
+aside .brand{grid-row:1;grid-column:1/-1;padding:2px 0 6px;font-size:20px}
+aside .brand span{margin-top:4px}
+aside .new{grid-row:3;grid-column:1/-1;justify-self:start;padding:4px 0;font-size:13px}
+aside footer{grid-row:3;grid-column:1/-1;justify-self:end;gap:6px}
+aside footer button{font-size:12px}
+}
+@media(max-width:480px){
+aside .new{grid-row:1;grid-column:2;align-self:start;font-size:12px}
+aside .brand b{display:block;max-width:60%}
+aside footer{justify-self:stretch}
+}
+@media(max-width:480px){
+aside .brand b{max-width:100%;font-size:19px}
+aside .new{grid-row:3;grid-column:1;justify-self:start;font-size:12px;width:max-content}
+aside footer{grid-row:3;grid-column:1/-1;justify-self:end;gap:5px}
+aside footer button{padding:4px 2px;font-size:11px}
+}
+@media(max-width:365px){aside footer{grid-row:4;justify-self:stretch}}
+.hero{border-radius:14px}
+.hero button{background:var(--accent)}
+.hero button:hover{background:var(--ink)}
+@media(max-width:820px){aside{border-bottom:1px solid var(--line)}.tones{margin:0;gap:0}header{gap:5px}}
+
+.singleCampaign{padding:8px 10px;font-weight:500;font-size:14px;overflow-wrap:anywhere}
+@media(max-width:820px){.singleCampaign{display:none}aside #mobilePage{grid-column:1/-1}aside:has(.switch) #mobilePage{grid-column:2}}
+main.welcome{margin:0;background:#fffefb;min-height:100vh}
+.mast,.wordmark,.mastlinks,.startActions,.journey,.journey>div,.kicker{display:flex;align-items:center}
+.mast{height:82px;padding:0 6%;justify-content:space-between;border-bottom:1px solid var(--line)}
+.wordmark{font-size:21px;letter-spacing:-.85px;font-weight:650;gap:10px;line-height:1.1}
+.wordmark svg,.journey svg{flex:none}
+.mastlinks .link{padding:6px 18px;color:var(--ink);font-weight:500}
+.mastlinks .link:last-child{border-left:1px solid var(--line);border-radius:0;padding-right:0}
+.landing{max-width:1610px;padding:0 6%;margin:auto;overflow:hidden}
+.introStage{position:relative;display:flex;align-items:center;min-height:clamp(515px,71vh,770px);padding:5.5% 0}
+.leadCopy{position:relative;z-index:1;width:57%}
+.kicker{font-size:clamp(14px,1.19vw,18px);font-weight:500;color:var(--accent);letter-spacing:-.015em;gap:10px}
+.kicker:before{content:'';width:26px;height:2px;background:#f46a20;flex:none}
+.leadCopy h1{font-size:clamp(43px,4.8vw,76px);line-height:1.06;letter-spacing:-.061em;font-weight:600;margin:24px 0 20px}
+.leadCopy h1 i{display:block;font-family:Georgia,serif;letter-spacing:-.052em;font-weight:400;color:#df5009}
+.leadCopy p{font-size:clamp(17px,1.36vw,21px);line-height:1.58;max-width:27em;letter-spacing:-.012em;margin:0}
+.startActions{gap:12px;margin:29px 0 9px;flex-wrap:wrap}
+.startActions button{display:inline-flex;align-items:center;justify-content:center;gap:9px;font-weight:550;font-size:15px;min-height:52px;padding:12px 18px}
+.startActions svg,.journey svg{color:#dc520d}
+.startActions .primary,.primary,.hero button{background:#c44506;color:white;border-color:#c44506;box-shadow:0 3px 6px #9d380919}
+.primary:hover,.hero button:hover{background:#a33500;border-color:#a33500}
+.resume{margin-top:5px;color:var(--muted)}
+.flight{position:absolute;width:53%;right:-3.5%;top:50%;transform:translateY(-50%);pointer-events:none}
+.flight:before{content:'';position:absolute;inset:-8%;background-image:linear-gradient(#b3957529 1px,transparent 1px),linear-gradient(90deg,#b3957529 1px,transparent 1px);background-size:38px 38px;mask-image:radial-gradient(ellipse,#000,transparent 72%)}
+.flight svg{position:relative;display:block;width:100%;overflow:visible}
+.journey{border-top:1px solid var(--line);padding:34px 0 40px;gap:15px}
+.journey>div{flex:1;gap:13px;border-left:1px solid var(--line);padding-left:2%}
+.journey>div:first-child{padding:0;border:0}
+.journey svg{width:28px;height:28px}
+.journey b{font-size:16px;letter-spacing:-.4px}
+.journey span{display:block;color:var(--muted);font-size:13px;margin-top:3px}
+.guide,.hint,.line,button,input,textarea,select{letter-spacing:-.01em}
+.hero{border:1px solid #f7decc}
+.bar i{background:#ed641e}
+aside .brand b{letter-spacing:-.85px}
+aside .brand b:before{content:'';display:inline-block;width:9px;height:9px;background:#ef5d12;border-radius:50%;vertical-align:middle;margin-right:7px}
+@media(max-width:1050px){.mast,.landing{padding-inline:4%}.journey>div{gap:8px}.startActions button{padding:11px 13px;font-size:14px}.journey span{font-size:12px}}
+@media(max-width:820px){
+.mast{height:68px}.wordmark{font-size:18px;gap:7px}.wordmark svg{width:28px}.mastlinks .link{padding:6px 10px;font-size:13px}
+.introStage{padding:44px 0 32px;min-height:0;display:block}
+.leadCopy{width:100%}.leadCopy h1{font-size:clamp(36px,7.4vw,54px);margin:18px 0}.leadCopy p{max-width:78%;font-size:16px}
+.flight{width:46%;right:-4%;transform:none;top:15px;opacity:1}
+.startActions{margin-top:22px}.journey{display:grid;grid-template-columns:1fr 1fr;gap:24px 14px;padding:25px 0}.journey>div{border:0;padding:0}
+}
+@media(max-width:720px){
+.flight{width:43%;top:42px;right:-3%}.leadCopy h1{font-size:6.1vw}.leadCopy p{max-width:90%}
+}
+@media(max-width:560px){
+.mast,.landing{padding-inline:5%}.wordmark{font-size:16px;max-width:190px}.mastlinks .link{padding:5px 7px;font-size:12px}
+.introStage{padding:30px 0 0}.kicker{font-size:13px;gap:7px}.kicker:before{width:16px}
+.leadCopy h1{font-size:clamp(30px,9.25vw,49px)}.leadCopy p{max-width:none}
+.startActions{display:grid;gap:9px}.startActions button{min-height:46px}
+.flight{position:relative;right:auto;top:auto;width:80%;max-width:340px;margin:0 auto}
+.journey>div{align-items:flex-start}.journey svg{width:21px;height:21px}.journey b{font-size:14px}
+}
+</style></head>
+<body><style>.portfolio-return{display:none}body:has(#app>main.welcome,#app>main.landing,#app>.mast) .portfolio-return{display:block;width:fit-content;margin:12px 5% 0;padding:8px 0;font:600 15px "Helvetica Neue",Arial,sans-serif;text-decoration:none;color:inherit}@media print{body .portfolio-return{display:none!important}}</style><a class="portfolio-return" href="index.html#projects">Back to portfolio</a><div id="app"></div><dialog></dialog><div id="notice" role="status"></div><input type="file" hidden id="file"><article id="paper"></article><script>'use strict';
+const id=()=>crypto.randomUUID()
+function day(n=0,start=new Date()){
+ let d=new Date(typeof start==='string'?start+'T12:00':start)
+ d.setDate(d.getDate()+n)
+ return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
+}
+const days=(a,b)=>Math.round((Date.parse(b)-Date.parse(a))/86400000)
+const playbooks={
+ 'Webinar or event':['Registrations','Email','LinkedIn','Publish the registration page|Confirm the speaker|Send invitations|Send reminders|Host the webinar|Send the recording to attendees|Share interested contacts with sales','Registration page','Invitation email','Webinar outline'],
+ 'Product launch':['Customers','Product','LinkedIn','Confirm release scope|Write launch page|Record walkthrough|Publish launch|Review conversions','Landing page','LinkedIn post'],
+ 'Demand generation':['Qualified leads','Search','Email','Define which leads qualify|Create a downloadable resource|Launch search ads|Route leads to sales','Ad copy','Nurture emails'],
+ 'Account-based marketing':['Opportunities','Outreach','LinkedIn','Rank target accounts|Identify who makes the buying decision|Personalise outreach|Schedule introductory calls|Share interested contacts with sales','Outreach sequence','Sales brief'],
+ 'Customer acquisition':['Customers','Search','Retargeting','Set the maximum cost per customer|Verify checkout|Launch paid test|Compare costs by customer group','Ad copy','Landing page'],
+ 'Product adoption':['Activations','In-app','Email','Define activation event|Track each onboarding step|Publish walkthrough|Audit activation','In-app tip','Onboarding sequence'],
+ 'Customer reactivation':['Reactivations','Email','Outreach','Define inactivity|Exclude people who unsubscribed|Send win-back offer|Check return usage','Win-back email','Outreach sequence'],
+ 'Upselling':['Upgrades','Customer success','Email','Identify usage limits|Prepare account review|Offer upgrade|Confirm expansion','Sales brief','Upgrade email'],
+ 'Integrated multi-channel':['Opportunities','LinkedIn','Email','Align messaging|Set tracking rules|Coordinate channel launches|Review sales opportunities by channel','Creative brief','LinkedIn post','Email sequence']
+}
+const statuses=['Planned','In progress','In review','Done']
+const metrics=['Registrations','Qualified leads','Opportunities','Customers','Activations','Reactivations','Upgrades','Revenue']
+const perf=['Channel','Segment','Asset','Spend','Visits','Registrations','Leads','Qualified leads','Opportunities','Customers','Activations','Reactivations','Upgrades','Pipeline','Revenue']
+const account=['Account','Fit','Value','Intent','Access']
+const sum=(rows,key)=>rows.reduce((v,r)=>v+Number(r[key]||0),0)
+const ratio=(a,b)=>b?a/b:null
+function campaign(name,type,start=day(),end=day(28),budget=0){
+ const [metric,a,b,actions,...assets]=playbooks[type],span=days(start,end)
+ const c={id:id(),name,type,start,end,budget,metric,target:0,margin:0,capacity:0,segments:[],accounts:[],concepts:[],results:[],decisions:[],tests:[],allocations:[a,b].map(channel=>({id:id(),channel,category:'Media',amount:0})),assets:[],tasks:[]}
+ c.assets=assets.map((name,i)=>({id:id(),name,format:name,channel:/page/i.test(name)?'Website':/email/i.test(name)?'Email':/LinkedIn/.test(name)?'LinkedIn':/Webinar/.test(name)?'Event':i?b:a,status:'Planned',approval:'Draft',due:day(Math.floor(span*(i+1)/(assets.length+2)),start)}))
+ const steps=actions.split('|')
+ steps.forEach((name,i)=>c.tasks.push({id:id(),name,due:day(Math.round(span*(i+1)/steps.length),start),status:'Planned',priority:'Normal',asset:c.assets[i===0?0:i===2?1:i===4?2:-1]?.id||'',depends:i>1?c.tasks[i-1].id:''}))
+ return c
+}
+function demo(){
+ const c=campaign('SaaS Product Launch','Product launch',day(-21),day(18),12000)
+ Object.assign(c,{demo:true,sampleVersion:'launch-1',product:'Relayboard',objective:'Win 20 paying teams and book $24,000 in first-year subscriptions.',context:'Relayboard helps software teams track approvals before each release.',hypothesis:'Showing how to catch a missed approval will attract more trial users than listing features.',offer:'14-day free trial, then $1,200 per team per year.',resources:'Mia leads content, Noah manages acquisition and Priya handles sales.',history:'The private beta attracted 45 trial teams. Existing beta customers are excluded from launch sales.',target:20,margin:80,measure:'Count each new team once after its first payment. Assign the sale to its first tracked channel. Revenue is first-year subscription value.',capacity:120})
+ c.segments=[{id:id(),name:'Engineering managers',icp:'Software teams releasing every week',committee:'Engineering manager and CTO',pain:'Missing approvals delay releases',trigger:'A missed sign-off',objection:'Another tool to manage',exclude:'Existing customers',behavior:'Start a trial',stage:'Consideration'},
+ {id:id(),name:'Agency owners',icp:'Development agencies managing multiple clients',committee:'Founder and delivery lead',pain:'Client approvals are scattered across emails',trigger:'A disputed delivery date',objection:'Clients may resist new software',exclude:'Existing customers',behavior:'Book a demo',stage:'Decision'}]
+ c.concepts=[{id:id(),name:'Ready to release?',insight:'Managers need to know whose approval is missing.',promise:'See every sign-off before you ship.',proof:'Demonstrate the approval checklist in a live project.',approval:'Approved'},{id:id(),name:'Client sign-off in one place',insight:'Agency teams lose time chasing email replies.',promise:'Give each client a clear approval step.',proof:'Show the client review screen.',approval:'Approved'}]
+ c.selected=c.concepts[0].id
+ c.assets=[
+ ['Launch page','Landing page','Website',0,'Mia',-16,'Start a free trial','Ready to release? Relayboard shows which approvals are missing and who owns the next step. Try it free for 14 days.'],
+ ['Launch announcement','LinkedIn post','LinkedIn',1,'Noah',-15,'Book a demo','A client approved the design. Did they approve the release? Meet Relayboard, a shared checklist for client sign-offs. See it on a real project.'],
+ ['Launch email','Email','Email',0,'Mia',-15,'Start a free trial','Subject: Relayboard is live\n\nYour next release starts with a shared checklist. Invite your team, assign reviewers and spot missing approvals before you ship.'],
+ ['Search ad','Ad copy','Paid search',0,'Noah',-14,'Try Relayboard','Software release checklist | Track every sign-off in Relayboard. Start your 14-day free trial.'],
+ ['Trial follow-up','Email','Email',0,'Priya',-1,'Choose a plan','Subject: Keep your release checklist active\n\nYour trial is ending. Keep your team’s sign-offs and release history together for $1,200 per year.'],
+ ['Product webinar','Webinar outline','Events',1,'Mia',4,'Book a team demo','Show how to collect client feedback, request final approval and confirm a delivery date. Finish with audience questions.']
+ ].map(([name,format,channel,j,owner,d,cta,content],i)=>({id:id(),name,format,channel,owner,cta,content,segment:c.segments[j].id,concept:c.concepts[j].id,stage:i>=4?'Decision':'Consideration',purpose:cta,due:day(d),approval:i===4?'Pending':'Approved',status:i<4?'Executed':i===5?'Scheduled':'Planned'}))
+ c.tasks=[]
+ for(const [name,owner,d,status,asset,dep] of [
+ ['Confirm launch pricing and trial terms','Priya',-20,3],['Publish the launch page','Mia',-16,3,0,0],['Announce Relayboard on LinkedIn','Noah',-15,3,1,1],['Email the launch list','Mia',-15,3,2,1],['Start paid search ads','Noah',-14,3,3,1],['Approve the trial follow-up email','Priya',-1,2,4],['Email teams whose trials are ending','Priya',1,0,4,5],['Review paid search costs','Noah',2,1,3],['Host a product webinar for agencies','Mia',4,0,5],['Follow up with interested agencies','Priya',5,0,undefined,8],['Review paying customers and revenue','Noah',18,0]
+ ])c.tasks.push({id:id(),name,owner,due:day(d),status:statuses[status],priority:d===-1?'High':'Normal',asset:c.assets[asset]?.id||'',depends:c.tasks[dep]?.id||''})
+ c.allocations=[['Email','Technology',1800],['LinkedIn','Media',3500],['Paid search','Media',4200],['Events','Events',1000],['Production','Creative production',1500]].map(([channel,category,amount])=>({id:id(),channel,category,amount}))
+ c.results=[['Email','Engineering managers','Launch email',850,500,0,65,34,14,5,0,0,0,16800,6000],['LinkedIn','Agency owners','Launch announcement',2100,600,0,42,28,10,3,0,0,0,12000,3600],['Paid search','Engineering managers','Search ad',2200,400,0,43,24,9,4,0,0,0,10800,4800],['Production','','',1200,...Array(11).fill(0)]].map(r=>rowObject(perf,r))
+ c.tests=[{id:id(),name:'Does a checklist preview increase trial starts?',control:'Feature list',variant:'Checklist preview',baseline:8,mde:2,n1:450,x1:45,n2:450,x2:63,cost:500,value:80}]
+ return c
+}
+function totals(c,rows=c.results){
+ const t=Object.fromEntries(perf.slice(3).map(k=>[k,sum(rows,k)]))
+ t.profit=t.Revenue*c.margin/100;t.net=t.profit-t.Spend;t.roi=ratio(t.net,t.Spend);t.cac=ratio(t.Spend,t.Customers);t.cpo=ratio(t.Spend,t.Opportunities)
+ t.unit=ratio(t.profit,t.Customers);t.breakEven=t.unit?ratio(t.Spend/t.unit,t.Visits):null
+ return t
+}
+function groups(c,key){
+ return [...new Set(c.results.map(r=>r[key]||'Unspecified'))].map(name=>[name,totals(c,c.results.filter(r=>(r[key]||'Unspecified')===name))])
+}
+function issues(c){
+ const out=[],add=(msg,k='',i='')=>out.push([msg,k,i])
+ if(!c.target||!String(c.measure||'').trim())add('Set a target and define how to count it.')
+ if(!c.offer?.trim())add('Describe the campaign offer.')
+ if(!c.segments.length)add('Define a target audience.','segments')
+ const remaining=c.budget-sum(c.allocations,'amount'),spent=sum(c.results,'Spend')
+ if(!c.budget)add('Set a campaign budget.')
+ else if(spent>c.budget)add('Spend exceeds budget by '+usd(spent-c.budget)+'.','allocations')
+ else if(Math.abs(remaining)>.005)add(remaining>0?usd(remaining)+' still to allocate.':'Planned costs exceed budget by '+usd(-remaining)+'.','allocations')
+ if(c.selected&&c.concepts.some(r=>r.id===c.selected&&r.approval!=='Approved'))add('Review the selected concept.','concepts',c.selected)
+ if(!c.assets.length)add('Add campaign assets.','assets')
+ for(let format of playbooks[c.type].slice(4))if(!c.assets.some(a=>a.format===format))add('Missing suggested asset: '+format,'assets')
+ if(!c.tasks.length)add('Create an execution task.','tasks')
+ 
+ if(c.results.some(r=>r.Spend&&!c.allocations.some(a=>a.channel===r.Channel)))add('Some spend has no matching channel budget.','allocations')
+ for(let a of c.assets){
+ let gaps=[(a.due<c.start||a.due>c.end)&&'outside campaign dates',!a.content?.trim()&&'copy',!a.cta?.trim()&&'call to action',a.approval!=='Approved'&&'approval',!a.owner&&'owner',!a.segment&&'audience',a.status!=='Executed'&&a.due<day()&&'overdue'].filter(Boolean)
+ if(gaps.length)add(a.name+' · '+gaps.join(', '),'assets',a.id)
+ }
+ for(let t of c.tasks){
+ const dep=c.tasks.find(d=>d.id===t.depends),asset=c.assets.find(d=>d.id===t.asset)
+ let gaps=[(t.due<c.start||t.due>c.end)&&'outside campaign dates',!t.owner&&'unassigned',t.status!=='Done'&&t.due<day()&&'overdue',t.depends&&!dep&&'missing dependency',dep&&dep.status!=='Done'&&(t.status==='Done'||dep.due>t.due||dep.due<day()||t.due<=day())&&'waiting for '+dep.name,t.asset&&!asset&&'missing asset',t.blocker].filter(Boolean)
+ if(gaps.length)add(t.name+' · '+gaps.join(', '),'tasks',t.id)
+ }
+ return out
+}
+function stats(e){
+ let a=e.baseline/100,b=a+e.mde/100,m=(a+b)/2
+ let size=Math.ceil(((1.96*Math.sqrt(2*m*(1-m))+.84162*Math.sqrt(a*(1-a)+b*(1-b)))/(b-a))**2)
+ let p=ratio(e.x1,e.n1),q=ratio(e.x2,e.n2)
+ if(p===null||q===null)return {size}
+ const bounds=(p,n)=>{let z=1.96**2/n,mid=(p+z/2)/(1+z),h=Math.sqrt(z*p*(1-p)+z*z/4)/(1+z);return [mid-h,mid+h]}
+ let [l,h]=bounds(p,e.n1),[u,v]=bounds(q,e.n2),delta=q-p
+ return {size,delta,lo:delta-Math.hypot(q-u,h-p),hi:delta+Math.hypot(v-q,p-l),lift:ratio(delta,p),needed:ratio(e.cost,e.value*e.n2)}
+}
+function rowObject(keys,values){
+ if(keys.length!==values.length)throw Error('Column count does not match template.')
+ let r={id:id()}
+ keys.forEach((k,i)=>{
+ let v=String(values[i]??'').trim()
+ if(i>=(keys[0]==='Account'?1:3)){
+ if(!v||!Number.isFinite(+v)||+v<0)throw Error('Enter a non-negative number for '+k)
+ v=+v
+ if(keys[0]==='Account'&&k!=='Value'&&v>5)throw Error('Use scores from 0 to 5.')
+ if(keys[0]==='Channel'&&!['Spend','Pipeline','Revenue'].includes(k)&&!Number.isInteger(v))throw Error('Use whole counts.')
+ }
+ r[k]=v
+ })
+ if(!r[keys[0]])throw Error('Missing '+keys[0])
+ return r
+}
+function readCSV(text,keys){
+ let rows=[],row=[],field='',quoted=false
+ for(let i=0;i<text.length;i++){
+ let ch=text[i]
+ if(ch==='"'){if(quoted&&text[i+1]==='"'){field+='"';i++}else quoted=!quoted}
+ else if(!quoted&&[',','\n','\r'].includes(ch)){row.push(field);field='';if(ch!==','){if(row.some(x=>x.trim()))rows.push(row);row=[]}}
+ else field+=ch
+ }
+ if(quoted)throw Error('Unclosed quote.')
+ if(field||row.length)rows.push([...row,field])
+ if(rows.shift()?.map(x=>x.trim()).join('|')!==keys.join('|')||!rows.length)throw Error('Use the CSV template with at least one data row.')
+ return rows.map(r=>rowObject(keys,r))
+}
+const usd=n=>n==null?'—':n.toLocaleString('en-US',{style:'currency',currency:'USD',maximumFractionDigits:0})
+const pc=n=>n==null?'—':(n*100).toFixed(1)+'%'
+const amount=(k,v)=>['Revenue','Spend','Pipeline'].includes(k)?usd(v):v.toLocaleString('en-US')
+const elapsed=c=>Math.max(0,Math.min(1,(days(c.start,day())+1)/(days(c.start,c.end)+1)))
+function diagnose(c){
+ const t=totals(c),out=[],q=t['Qualified leads'],pace=ratio(t.Spend,c.budget)
+ if(!c.results.length)return ['No observations yet. Add channel totals before assessing performance.']
+ if(q>=20&&t.Opportunities/q<.2)out.push(t.Opportunities+' opportunities from '+q+' qualified leads. Sales criteria may differ. Check rejected leads with sales. The 20% comparison is a rule of thumb.')
+ if(pace&&pace>elapsed(c)+.1)out.push(pc(pace)+' spent with '+pc(elapsed(c))+' of time elapsed. Check front-loaded production costs before limiting daily media spend. Compare the revised pace in seven days.')
+ if(t.Spend&&!t.Customers&&['Customers','Revenue','Opportunities'].includes(c.metric))out.push(usd(t.Spend)+' spent without a recorded customer. Check the sales cycle and attribution window. Trace open opportunities before scaling spend.')
+ if(c.margin&&t.cac>t.unit)out.push(usd(t.cac)+' acquisition cost exceeds '+usd(t.unit)+' gross profit per customer. Check low-value deals and test tighter targeting. Check whether the next group of customers earns more than it costs to acquire.')
+ if(c.capacity>0&&q>c.capacity&&c.capacity!==''&&c.capacity!=null)out.push(q+' qualified leads exceed follow-up capacity of '+c.capacity+'. Assign overflow to a second owner and check uncontacted leads tomorrow.')
+ for(let k of ['Channel','Segment'])for(let [n,r] of groups(c,k)){
+ if(k==='Channel'&&c.allocations.some(a=>a.channel===n)&&c.allocations.filter(a=>a.channel===n).every(a=>['Creative production','Agency','Internal resources','Contingency'].includes(a.category)))continue
+ if(n!=='Unspecified'&&r.Spend&&(!r[c.metric]||r[c.metric]/r.Spend<.7*t[c.metric]/t.Spend))out.push(n+' · '+amount(c.metric,r[c.metric])+' '+c.metric.toLowerCase()+' for '+usd(r.Spend)+'. Check shared costs and audience fit. Isolate one message change and compare outcomes per dollar next cycle.')
+ }
+ return out.length?out:['No issues flagged. Check which channels contributed to sales before increasing spend.']
+}
+function experiment(e){
+ let s=stats(e)
+ return e.name+' · '+s.size.toLocaleString('en-US')+' participants needed in each group. '+(s.delta==null?'Insufficient evidence.':('Conversion rate difference '+(s.delta*100).toFixed(2)+' percentage points. Relative change '+pc(s.lift)+'. 95% interval ['+pc(s.lo)+', '+pc(s.hi)+']. Break-even lift '+pc(s.needed)+'. '+(Math.min(e.n1,e.n2)<s.size?'Underpowered test. Collect more responses before making a decision. ':'')+(s.lo<=0&&s.hi>=0?'Inconclusive.':'Check randomisation and commercial relevance.')))
+}
+function handoff(x){
+ let raw=x.version===1&&Array.isArray(x.segments),s=raw?x.segments[x.focus]:null
+ if(!raw&&x.schema!=='gtm-handoff-v1'&&x.version!=='gtm-handoff-v1')throw Error('Choose a GTM handoff or Project 1 backup.')
+ let name=x.name||x.product||x.businessName
+ for(let k of ['description','context','team','objective','challenge','offer','positioning','edge','profile'])if(x[k]!=null&&typeof x[k]!=='string')throw Error('Expected text for '+k)
+ if(typeof name!=='string'||!name.trim()||!Number.isFinite(+(x.budget||0))||+x.budget<0)throw Error('Check product name and budget.')
+ let c=campaign(name+' campaign',Object.hasOwn(playbooks,x.type)?x.type:'Integrated multi-channel',day(),day(28),+(x.budget||0))
+ Object.assign(c,{product:name,context:x.description||x.context||'',resources:x.team||'',objective:x.objective||x.challenge||'',offer:x.offer||'',hypothesis:x.positioning||x.edge||'',demo:!!x.demo,source:x})
+ let audience=s?.name||x.audience||x.profile
+ if(audience)c.segments.push({id:id(),name:String(audience),committee:s?.buyer||'',trigger:s?.trigger||'',objection:s?.objection||'',behavior:s?.job||'',icp:x.profile||''})
+ if(raw&&x.position?.value&&typeof x.position.value==='string'){
+ let text=v=>typeof v==='string'?v:''
+ c.concepts.push({id:id(),name:'Imported positioning',insight:text(x.position.problem),promise:x.position.value,rational:text(x.position.pillars),brief:text(x.position.usp),approval:'Draft'})
+ if(c.segments.length)c.segments[0].pain=text(x.position.problem)
+ }
+ if(Array.isArray(x.channels)&&x.channels.every(v=>typeof v==='string'))c.allocations=x.channels.map(channel=>({id:id(),channel,category:'Media',amount:0}))
+ return c
+}
+
+function uniqueRows(rows,existing,keys){
+ const signature=r=>JSON.stringify(keys.map(k=>String(r[k]).trim().toLowerCase()))
+ const seen=new Set(existing.map(signature))
+ return rows.filter(row=>{const key=signature(row);if(seen.has(key))return false;seen.add(key);return true})
+}
+function completionIssue(c,t){
+ if(t.blocker)return 'Resolve the blocker first: '+t.blocker
+ const before=c.tasks.find(x=>x.id===t.depends)
+ if(t.depends&&before?.status!=='Done')return 'Complete '+(before?.name||'the missing prerequisite')+' first or update the dependency.'
+ if(t.asset&&c.assets.find(x=>x.id===t.asset)?.approval!=='Approved')return 'The linked asset needs approval before you can finish this task.'
+ return ''
+}
+function priorityTask(c){
+ return c.tasks.filter(t=>t.status!=='Done'&&!t.blocker&&(!t.depends||c.tasks.find(x=>x.id===t.depends)?.status==='Done')).sort((a,b)=>a.due.localeCompare(b.due)||Number(b.priority==='High')-Number(a.priority==='High'))[0]
+}
+
+function updateSample(x){
+ if(!x.demo||x.product!=='Relayboard'||x.type!=='Webinar or event')return x
+ const labels=new Map([["Release clinic", "SaaS Product Launch Webinar"], ["Build qualified pipeline for the release workspace", "Introduce Relayboard to engineering leaders and turn webinar signups into sales conversations."], ["A live teardown will convert more engineering leads than a product tour.", "Showing how Relayboard catches missed approvals will generate more demo requests than a general product tour."], ["A 30-minute live release teardown", "A free 30-minute webinar introducing Relayboard"], ["Previous clinic attracted 110 registrations.", "The previous webinar attracted 110 registrations."], ["Register for the clinic", "Register for the webinar"], ["Drive clinic registrations", "Encourage webinar signups"], ["Can your next release survive a missing approval? Bring a checklist to our live clinic and leave with a clearer owner for every step.", "Meet Relayboard. Join our free launch webinar to see how your team can spot missing approvals before releasing software."], ["Subject: What could block your Friday release?\n\nJoin our live teardown. We’ll trace one missed sign-off and show how to catch it before deployment. Bring your toughest release question.", "Subject: You’re invited to the Relayboard launch webinar\n\nSee how Relayboard helps your team catch a missed approval before deployment. Join us for a 30-minute demo and live Q&A."], ["0–5 min: Poll the room on release blockers.\n5–20 min: Walk through a missing approval and rebuild the checklist.\n20–30 min: Answer questions and offer a team walkthrough.", "0–5 min: Introduce Relayboard and ask what delays software releases.\n5–20 min: Show how to catch missing approvals in Relayboard.\n20–30 min: Answer questions and offer a team demo."]])
+ for(const [oldText,newText] of [["Test the live room", "Test webinar audio and video"], ["Host live session", "Host the webinar"], ["Share recording", "Send the recording to attendees"], ["Sales handoff", "Share interested contacts with sales"], ["A checklist hook increases registrations", "Will a checklist offer attract more webinar signups than a product demo?"], ["Checklist hook", "Free checklist offer"], ["Product tour", "Product demo"], ["A recent rollback", "A recent software update had to be reversed"], ["SaaS teams shipping weekly", "Software teams that release updates every week"], ["The Friday release", "A smoother Friday software release"], ["Run a calmer release with a shared checklist.", "Use one checklist to see who still needs to approve each software update."], ["Book a walkthrough", "Book a team demo"], ["Registration page", "Publish the registration page"], ["Confirm speaker", "Confirm the speaker"]])labels.set(oldText,newText)
+ for(const row of [x,...x.segments,...x.assets,...x.tasks,...x.concepts,...x.tests]){
+ for(const key of ['name','objective','hypothesis','offer','history','behavior','purpose','content','cta','trigger','icp','promise','control','variant']){
+ if(row[key]==='Registration page'&&!x.tasks.includes(row))continue
+ if(labels.has(row[key]))row[key]=labels.get(row[key])
+ }
+ }
+ const outline=x.assets.find(a=>a.name==='Webinar outline')
+ if(outline?.purpose==='Encourage webinar signups')outline.purpose='Show how Relayboard works and invite attendees to book a demo'
+ if(outline?.channel==='LinkedIn'&&outline.content?.startsWith('0–5 min: Introduce Relayboard'))outline.channel='Event'
+ return x
+}
+
+function legacyWebinar(x){
+ return x.demo===true&&x.product==='Relayboard'&&x.type==='Webinar or event'&&['Release clinic','SaaS Product Launch Webinar'].includes(x.name)&&!x.source
+}
+
+const $=s=>document.querySelector(s),app=$('#app'),modal=$('dialog')
+const esc=s=>String(s??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x]))
+const fmt=d=>new Date(d+'T12:00').toLocaleDateString('en-US',{month:'short',day:'numeric'})
+const btn=(label,action,cls='',extra='')=>`<button type="button" class="${cls}" data-do="${esc(action)}" ${extra}>${label}</button>`
+const edit=(k,r,label,cls='')=>btn(label,'edit:'+k+':'+(r?.id||''),cls)
+const option=(value,label,current)=>`<option value="${esc(value)}" ${current==value?'selected':''}>${esc(label)}</option>`
+const paths=['M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z','M5 3h10l4 4v14H5z M9 11h6M9 15h5','M8 12a4 4 0 1 0 0-8 4 4 0 1 0 0 8M2 21v-2a6 5 0 0 1 12 0v2M16 5q6 3 0 7M17 15q5 1 5 6','M3 6h7l2 2h9v12H3z M3 11h18','M3 4h18v16H3z M9 4v16M15 4v16','M3 5h18v16H3z M3 10h18M8 3v4M16 3v4','M4 20V12M11 20V4M18 20V8','M9 3h6M10 3v7L4 20h16L14 10V3M8 14h8','M4 4h16v16H4z M8 12l3 3 5-6']
+const icon=i=>`<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="${paths[i]}"/></svg>`
+const brand='Campaign Command Centre',edition='Integrated Marketing Campaign Planning & Execution'
+const pages=['Overview','Campaign brief','Audience','Creative studio','Task board','Calendar','Performance','Experiments','Review']
+const sections=['Overview','Plan','Content','Tasks','Results','Review']
+const roots=[0,1,3,4,6,8],rootOf=[0,1,1,3,4,4,6,6,8]
+const fold=(label,html,open=false)=>'<details class="fold" data-section="'+esc(label)+'" '+(open?'open':'')+'><summary>'+label+'</summary>'+html+'</details>'
+const tabs=()=>{let group=({1:[1,2],4:[4,5],6:[6,7]})[rootOf[page]]
+ return group?'<div class="tabs">'+group.map(i=>btn(pages[i],'go:'+i,i===page?'chosen':'')).join('')+'</div>':''}
+const head=(title,actions='')=>`<div class="row"><h2>${title}</h2><div class="actions">${actions}</div></div>`
+const box=(title,body,actions='')=>`<section>${head(title,actions)}${body}</section>`
+const pill=(v,cls='')=>`<span class="pill ${cls}">${esc(v)}</span>`
+const bar=(v,cls='')=>`<div class="bar ${cls}"><i style="width:${Math.min(100,100*(v||0))}%"></i></div>`
+const empty=t=>'<p class="empty">'+t+'</p>'
+const names={tasks:'task',assets:'asset',segments:'segment',accounts:'account',allocations:'allocation',results:'result',concepts:'concept',tests:'experiment',decisions:'decision'}
+const lookup=(k,v)=>c[k].find(x=>x.id===v)
+const titleOf=(k,v)=>esc(lookup(k,v)?.name||'—')
+const sorted=()=>[...c.tasks].sort((a,b)=>a.due.localeCompare(b.due))
+const blocked=t=>t.blocker||t.depends&&lookup('tasks',t.depends)?.status!=='Done'
+const issueAction=([msg,k,i])=>btn(esc(msg)+' <b>↗</b>',k==='allocations'?'budget':k?(i?'edit:'+k+':'+i:'go:'+({segments:2,allocations:6,assets:3,tasks:4}[k])):'edit:brief','line')
+const planeLogo='<svg width="34" height="34" viewBox="0 0 36 36" aria-hidden="true"><path fill="#fa651c" d="M1 14 35 2 24 34 15 21 30 6 11 18Z"/><path fill="#bc3c08" d="m11 18 19-12-15 15-4 8z"/></svg>'
+function launchArt(){
+ return `<div class="flight" aria-hidden="true"><svg viewBox="0 0 660 500" fill="none">
+ <defs>
+ <linearGradient id="wing" x1="0" y1="1" x2="1" y2="0"><stop stop-color="#ff6a15"/><stop offset=".52" stop-color="#ff9b4e"/><stop offset="1" stop-color="#ffdc9d"/></linearGradient>
+ <linearGradient id="fold" x1="0" x2=".8" y1=".8" y2="0"><stop stop-color="#a32c03"/><stop offset=".55" stop-color="#da4304"/><stop offset="1" stop-color="#ff8626"/></linearGradient>
+ <linearGradient id="face" x1=".2" y1=".25" x2=".85" y2=".8"><stop stop-color="#ffac5c"/><stop offset=".55" stop-color="#ff6a13"/><stop offset="1" stop-color="#e84604"/></linearGradient>
+ <filter id="grain" x="0%" y="0%" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".72" numOctaves="3" stitchTiles="stitch"/></filter>
+ <clipPath id="silhouette"><path d="M137 171 605 53 433 374 327 288 241 346 253 223Z"/></clipPath>
+ <radialGradient id="shadow"><stop stop-color="#a14b20" stop-opacity=".17"/><stop offset="1" stop-color="#ce8766" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g stroke="#e3d6c9" stroke-width="1.2"><circle cx="369" cy="251" r="202" stroke-dasharray="3 6"/><circle cx="369" cy="251" r="160" opacity=".6"/><path d="M109 100h14m-7 -7v14M552 388h14m-7 -7v14M354 35h14m-7 -7v14M615 202h14m-7 -7v14"/></g>
+ <ellipse cx="378" cy="421" rx="220" ry="29" fill="url(#shadow)"/>
+ <path d="M25 401C114 487 238 412 177 360C124 316 94 405 151 411C183 414 208 382 241 346" stroke="#e7631e" stroke-width="2.5" stroke-linecap="round" stroke-dasharray="6 8"/>
+ <g fill="#fff" stroke="#ed5b15" stroke-width="3"><circle cx="25" cy="401" r="6"/><circle cx="151" cy="411" r="6"/></g>
+ <path d="M137 171 605 53 253 223Z" fill="url(#wing)"/>
+ <path d="M253 223 605 53 241 346Z" fill="url(#fold)"/>
+ <path d="M241 346 284 247 605 53 327 288Z" fill="#bf3707"/>
+ <path d="M241 346 284 247 327 288Z" fill="#f57628"/>
+ <path d="M284 247 605 53 433 374Z" fill="url(#face)"/>
+ <path d="M138 171 605 53 284 247 433 374" stroke="#fff0d8" stroke-width="1.6" stroke-linejoin="round"/>
+ <path d="M253 223 605 53" stroke="#ffc28c" stroke-width="1.3"/>
+ <g clip-path="url(#silhouette)"><rect x="135" y="50" width="480" height="330" filter="url(#grain)" opacity=".24" style="mix-blend-mode:multiply"/></g>
+ <g fill="#e96218"><path d="m518 306 3 11 11 3-11 3-3 11-3-11-11-3 11-3z"/><circle cx="220" cy="114" r="4"/><circle cx="567" cy="260" r="3"/></g>
+ </svg></div>`
+}
+function welcome(){
+ modal.close()
+ const sample=all.find(x=>x.sampleVersion==='launch-1')
+ const savedWork=all.filter(x=>x!==sample)
+ const steps=[[1,'Plan','Define your audience and goal'],[3,'Create','Write and approve content'],[5,'Execute','Assign tasks and deadlines'],[6,'Measure','Track spend and results']]
+ app.innerHTML=`<main class="welcome">
+ <div class="mast"><div class="wordmark">${planeLogo}${esc(brand)}</div><div class="mastlinks">${btn('Import','import','link')}${btn('How it works','help','link')}</div></div>
+ <div class="landing">
+ <div class="introStage"><div class="leadCopy">
+ <div class="kicker">${esc(edition)}</div>
+ <h1>Plan your campaign.<br>Track every step.<i>See what works.</i></h1>
+ <p>Start with your own campaign or explore a sample SaaS product launch with fictional tasks, budgets and sales.</p>
+ <div class="startActions">${btn('Create new campaign &nbsp; →','new','primary')}${btn(icon(3)+' Explore sample campaign','demo')}</div>
+ ${savedWork.length?btn('Continue a saved campaign ('+savedWork.length+') &nbsp; →','saved','link resume'):''}
+ ${!db?'<p class="storage">Saving is unavailable. Export a backup before closing.</p>':''}
+ </div>${launchArt()}</div>
+ <div class="journey">${steps.map(([i,t,d])=>'<div>'+icon(i)+'<div><b>'+t+'</b><span>'+d+'</span></div></div>').join('')}</div>
+ </div></main>`
+ window.scrollTo(0,0)
+}
+function render(){
+ const expanded=[...app.querySelectorAll('details[data-section][open]')].map(el=>el.dataset.section)
+ let problems=issues(c)
+ app.innerHTML=`<aside><div class="brand"><b>${esc(brand)}</b><span>${esc(edition)}</span></div>
+ ${all.length>1?`<label class="switch">Campaign<select aria-label="Switch campaign" id="switch">${all.map(x=>option(x.id,x.name+(x.demo?' (sample)':''),c.id)).join('')}</select></label>`:'<div class="singleCampaign">'+esc(c.name)+'</div>'}
+ ${btn('＋ New Campaign','new','new')}
+ <select id="mobilePage" aria-label="Workspace section">${roots.map((i,j)=>option(i,sections[j],rootOf[page])).join('')}</select><nav>${roots.map((i,j)=>btn(icon(i)+sections[j],'go:'+i,rootOf[page]===i?'active':'')).join('')}</nav>
+ <footer>${btn('↥  Import & restore','import')}${btn('⧉  Duplicate campaign','duplicate')}<small id="sync">${saved?'✓ Saved locally':'Local save unavailable'}</small></footer></aside>
+ <main><header><div>${btn('← Home','home','link')} ${c.demo?pill('Sample data','gold'):pill('Local workspace')} </div><div class="actions">${btn('Export ↓','export')}${[4,5].includes(page)?btn('＋ Add task','edit:tasks','primary'):''}</div></header>
+ <div class="wrap"><div class="row intro"><div><small>${esc(c.type)} &nbsp; / &nbsp; ${fmt(c.start)} – ${fmt(c.end)}</small><h1>${page?sections[roots.indexOf(rootOf[page])]:esc(c.name)}</h1></div>${btn(problems.length?(!c.target||!c.measure?'Setup checklist':'● &nbsp; '+problems.length+ (problems.length===1?' item to check':' items to check')):'✓ Checks passed','flags',problems.length?'flag':'')}</div>
+ ${tabs()}${[overview,brief,audience,studio,board,calendar,performanceView,experiments,review][page]()}</div></main>`
+ for(let el of app.querySelectorAll('details[data-section]'))if(expanded.includes(el.dataset.section))el.open=true
+}
+function overview(){
+ const t=totals(c),todo=sorted().filter(t=>t.status!=='Done'),next=priorityTask(c)
+ const audience=c.segments.map(s=>s.name).filter(Boolean).join(', ')
+ const setup=!c.target||!c.measure||!c.offer,late=next&&next.due<day()
+ const dep=todo.filter(x=>x.depends===next?.id&&x.depends)
+ const needsApproval=next?.asset&&lookup('assets',next.asset)?.approval!=='Approved'
+ let action=setup?['Start here','Define success','Choose the offer, goal and how you’ll measure it.','Edit brief','edit:brief']:
+ !audience?['Next step','Choose your audience','Describe who you want to reach and what they should do.','Add audience','edit:segments']:
+ next?[late?'Overdue · '+fmt(next.due):'Next task · '+fmt(next.due),next.name,(next.owner||'Needs an owner')+(needsApproval?' · Asset approval needed':dep.length?' · Next step is waiting':' · '+next.status),'Open task','edit:tasks:'+next.id]:
+ todo.length?['Needs attention','Resolve blocked tasks','Check the prerequisites and owners.','View tasks','go:4']:
+ issues(c).length?['Finish setup','Review open items','Check the plan before closing this campaign.','View checks','flags']:
+ ['Tasks complete','Review the campaign','Record the lessons for your next campaign.','Open review','go:8']
+ const summary=c.sampleVersion==='launch-1'&&c.metric==='Customers'&&c.product==='Relayboard'&&c.target?'Relayboard helps software teams track release approvals. The launch goal is '+c.target+' paying teams'+(c.offer==='14-day free trial, then $1,200 per team per year.'?' and '+usd(c.target*1200)+' in first-year subscriptions.':'.'):c.name==='SaaS Product Launch Webinar'&&c.product==='Relayboard'&&c.type==='Webinar or event'&&c.demo&&c.target===200&&c.metric==='Registrations'&&audience==='Engineering leads'?'Relayboard helps teams manage software releases. The goal is to get 200 engineering leaders to register for its launch webinar.':(c.target?'Goal · '+amount(c.metric,c.target)+' '+c.metric.toLowerCase()+(audience?' · '+audience:''):'Set up your campaign, assign work and track results.')
+ const queue=todo.filter(t=>action[4]!=='edit:tasks:'+t.id).slice(0,4)
+ return `<p class="summary">${esc(summary)}</p>
+ ${c.demo?'<div class="guide">This is a fictional example. '+btn('View the plan','go:1','link')+' or '+btn('start your own campaign','new','link')+'.</div>':''}
+ <div class="hero"><div><small>${esc(action[0])}</small><h2>${esc(action[1])}</h2><div>${esc(action[2])}</div></div>${btn(action[3]+' →',action[4])}</div>
+ <div class="grid"><div>${box('Task queue',queue.map(t=>edit('tasks',t,`<span class="avatar">${esc(t.owner?.[0]||'?')}</span><span class="grow">${esc(t.name)}<sub>${esc(t.owner||'Unassigned')}${blocked(t)?' · '+esc(t.blocker||'After '+(lookup('tasks',t.depends)?.name||'prerequisite')):''}</sub></span>${t.due<day()?pill('Overdue','red'):''}<time>${fmt(t.due)}</time>`,'line')).join('')||empty('No other tasks due.'),btn('All tasks →','go:4','link'))}</div>
+ <div>${box('Progress',`<p>${c.metric==='Customers'?'Paying customers':c.metric}</p><strong>${c.results.length?amount(c.metric,t[c.metric]):'—'} <small>/ ${c.target?amount(c.metric,c.target):'No target'}</small></strong>${bar(ratio(t[c.metric],c.target))}${c.metric==='Customers'&&c.results.length?'<p>Attributed revenue</p><strong>'+usd(t.Revenue)+'</strong>':''}<p>Budget spent</p><strong>${c.results.length?usd(t.Spend):'—'} <small>/ ${usd(c.budget)}</small></strong>${bar(ratio(t.Spend,c.budget),'orange')}<p>${c.results.length?pc(elapsed(c))+' of campaign time elapsed':'No results recorded yet.'}</p>`,btn('Results →','go:6','link'))}</div></div>`
+}
+const fields={
+ brief:['name|Campaign name!','type|Campaign type','start|Start|date','end|End|date','product|Product or service','budget|Budget ($)|number','context|Business context|area','objective|Business goal|area','hypothesis|What you expect to work and why|area','offer|Offer','resources|Available resources','history|Historical performance|area','metric|Success metric','target|Target|number','measure|How will you measure success?','margin|Gross margin (%)|number','capacity|Follow-up capacity (leads)|number'],
+ segments:['name|Audience name!','icp|Ideal customer profile','committee|Buyers and influencers','pain|Pain points','trigger|Buying trigger','objection|Objections','stage|Journey stage','behavior|Desired behaviour','exclude|Exclusions'],
+ concepts:['name|Concept!','insight|Customer insight','promise|Main message','proof|Supporting evidence','emotional|Emotional message','rational|Rational message','brief|Creative direction|area','test|Test hypothesis','approval|Approval'],
+ assets:['name|Asset name!','format|Format','segment|Audience','concept|Creative concept','stage|Journey stage','channel|Channel','purpose|Purpose','cta|Call to action','content|Content or script|area','owner|Owner','due|Deadline|date','status|Delivery status','approval|Approval'],
+ tasks:['name|Task name!','owner|Owner','due|Due date|date','priority|Priority','status|Status','asset|Linked asset','depends|Depends on','blocker|Other blocker','notes|Notes|area'],
+ allocations:['channel|Channel!','category|Cost category','amount|Planned ($)|number'],
+ tests:['name|Hypothesis!','control|Control!','variant|Variation!','baseline|Baseline (%)|number','mde|Smallest change to detect (percentage points)|number','n1|Control sample|number','x1|Control conversions|number','n2|Variant sample|number','x2|Variant conversions|number','cost|Extra cost ($)|number','value|Profit per conversion ($)|number'],
+ decisions:['category|Decision','name|Action!','owner|Owner','notes|Evidence and next check|area'],
+ results:perf.map((k,i)=>k+'|'+k+(i===0?'!':i>=3?'|number':'')),accounts:account.map((k,i)=>k+'|'+k+(i===0?'!':'|number')),
+ utm:['url|Destination URL!|url','source|Source!','medium|Medium!','campaign|Campaign!','content|Creative variant'],
+ new:['name|Campaign name!','type|Campaign type','start|Start|date','end|End|date','budget|Budget ($)|number']
+}
+function brief(){
+ let p=playbooks[c.type]
+ return box('Success criteria','<h3>'+esc(goal())+'</h3><p>'+esc(c.measure||'Choose what to count, where to track it and how to avoid counting anyone twice.')+'</p>',edit('brief',null,'Edit brief','primary'))+
+ box('Strategy','<p>Target audience · '+(c.segments.map(s=>esc(s.name)).join(', ')||'Add a segment in Audience')+'</p><dl>'+fields.brief.slice(4).map(x=>x.split('|')).filter(([k])=>c[k]&&!['measure','target','metric','budget'].includes(k)).map(([k,l])=>'<dt>'+l+'</dt><dd>'+esc(c[k]??'—')+'</dd>').join('')+'</dl>')+
+ box('Suggested starting plan','<p>'+esc(p[1]+' + '+p[2])+' · '+esc(p.slice(4).join(', '))+'</p><p>'+esc(p[3].split('|').join(' → '))+'</p>',btn('View board','go:4'))+(c.source?box('Imported strategy','<details><summary>Original GTM data</summary><pre>'+esc(JSON.stringify(c.source,null,2))+'</pre></details>'):'')
+}
+function goal(){return (c.target?'Reach '+amount(c.metric,c.target)+' '+c.metric.toLowerCase():'Set a '+c.metric.toLowerCase()+' target')+' by '+c.end+' within '+usd(c.budget)}
+const table=(cols,rows)=>rows.length?'<div class="scroll"><table><thead><tr>'+cols.map(h=>'<th>'+h+'</th>').join('')+'</tr></thead><tbody>'+rows.map(r=>'<tr>'+r.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table></div>':empty('Nothing added yet. Use the Add button above to create your first entry.')
+const add=k=>edit(k,null,'＋ Add '+names[k],'primary')
+const csvTools=k=>btn('CSV template','template:'+k)+btn('Import CSV','import:'+k)+add(k)
+function audience(){
+ let max=Math.max(1,...c.accounts.map(a=>a.Value)),score=a=>Math.round(7*a.Fit+25*a.Value/max+5*a.Intent+3*a.Access)
+ return box('Audience segments','<p>Add one group for each audience you want to reach. Select a group name to edit it.</p>'+table(['Segment','Buyer','Pain point','Desired action'],c.segments.map(s=>[edit('segments',s,esc(s.name),'link'),...['committee','pain','behavior'].map(k=>esc(s[k]))])),add('segments'))+
+ fold('Prioritise target accounts',box('Accounts','<p>Score fit, intent and access from 0–5. Enter deal value in USD. '+(c.capacity?'Your team can follow up with the top '+c.capacity+' accounts.':'Set follow-up capacity in the campaign brief to build a contact list.')+'</p>'+table(['Account','Score','Value','Fit','Intent','Access','Queue'],[...c.accounts].sort((a,b)=>score(b)-score(a)).map((a,i)=>[edit('accounts',a,esc(a.Account),'link'),score(a),usd(a.Value),a.Fit,a.Intent,a.Access,i<c.capacity?'Contact':'Hold'])),csvTools('accounts')),!!c.accounts.length||c.type==='Account-based marketing')
+}
+function studio(){
+ return box('Campaign ideas','<p>Select an idea to use it as the starting point for new content. Existing content stays unchanged.</p><div class="cards">'+c.concepts.map(r=>`<article>${pill(r.approval)}<h3>${esc(r.name)}</h3><p>${esc(r.promise)}</p><p>${esc(r.proof)}</p>${edit('concepts',r,'Edit')} ${btn(c.selected===r.id?'✓ Selected':'Select','select:'+r.id,c.selected===r.id?'primary':'')}</article>`).join('')+'</div>',add('concepts'))+
+ box('Asset library','<p>Open a title to edit the copy or approve it. Scheduling and approval only record status here. Publish or send through your own tools.</p>'+table(['Asset','Channel','Owner','Deadline','Approval','Delivery'],c.assets.map(a=>[edit('assets',a,esc(a.name),'link'),esc(a.channel),esc(a.owner),fmt(a.due),pill(a.approval,a.approval==='Approved'?'':'gold'),esc(a.status)])),btn('Create tracking link','edit:utm')+add('assets'))+
+ fold('Compare messages by audience',box('Messages by audience',table(['Audience','Stage','Channel','Concept','Message','Call to action'],c.assets.map(a=>[titleOf('segments',a.segment),esc(a.stage),esc(a.channel),titleOf('concepts',a.concept),edit('assets',a,esc(a.content?.slice(0,100)||'Write copy'),'link'),esc(a.cta)]))))
+}
+function board(){
+ let actions=btn(list?'Show board':'Show list','toggle')
+ return '<p class="guide">Open a task to assign an owner or change its deadline. Drag a card or use its status menu to move it. Waiting tasks need a previous step or blocker resolved.</p>'+head(c.tasks.filter(t=>t.status==='Done').length+' of '+c.tasks.length+' complete',actions)+(list?box('Schedule',table(['Task','Status','Owner','Deadline','Dependency','Asset'],sorted().map(t=>[edit('tasks',t,esc(t.name),'link'),pill(t.status),esc(t.owner),t.due,titleOf('tasks',t.depends),titleOf('assets',t.asset)]))):'<div class="board">'+statuses.map((s,i)=>{
+ let rows=sorted().filter(t=>t.status===s)
+ return `<div class="lane" data-lane="${i}"><h3>${s} · ${rows.length}</h3>${rows.map(t=>`<article draggable="true" data-drag="${t.id}">${edit('tasks',t,esc(t.name),'task')}<p>${esc(t.owner||'Unassigned')} · ${fmt(t.due)}</p>${blocked(t)?pill('Waiting','gold'):''} ${t.due<day()&&i!==3?pill('Overdue','red'):''} ${t.priority==='High'?pill('High','gold'):''}<select aria-label="Move ${esc(t.name)}" data-move="${t.id}">${statuses.map(x=>option(x,x,s)).join('')}</select></article>`).join('')}</div>`
+ }).join('')+'</div>')
+}
+function calendar(){
+ const first=month+'-01',start=day(-((new Date(first+'T12:00').getDay()+6)%7),first)
+ return box(new Date(first+'T12:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}),'<p>Choose a date to add a task. A ◇ marks a content deadline. Drag a task to reschedule or open it to edit.</p><div class="scroll"><div class="cal">'+['Mon','Tue','Wed','Thu','Fri','Sat','Sun'].map(d=>'<small>'+d+'</small>').join('')+Array.from({length:42},(_,i)=>{
+ let d=day(i,start)
+ return `<div data-drop="${d}" class="${d===day()?'now':d.startsWith(month)?'':'dim'}">${btn(Number(d.slice(-2)),'addDate:'+d,'link','aria-label="Add task on '+d+'"')}${c.tasks.filter(t=>t.due===d).map(t=>btn(esc(t.name),'edit:tasks:'+t.id,'chip '+(t.status==='Done'?'done':blocked(t)?'hold':''),'draggable="true" data-drag="'+t.id+'"')).join('')}${c.assets.filter(a=>a.due===d).map(a=>edit('assets',a,'◇ '+esc(a.name),'chip asset')).join('')}</div>`
+ }).join('')+'</div></div>',btn('‹','month:-1')+btn('Today','month:0')+btn('›','month:1'))
+}
+function kpis(t){
+ return [[c.metric,amount(c.metric,t[c.metric])],['Spend',usd(t.Spend)],['Budget used',pc(ratio(t.Spend,c.budget))],['Time elapsed',pc(elapsed(c))],['Qualified leads',t['Qualified leads']],['Opportunities',t.Opportunities],['Lead → qualified',pc(ratio(t['Qualified leads'],t.Leads))],['Qualified → opportunity',pc(ratio(t.Opportunities,t['Qualified leads']))],['Opportunity → won',pc(ratio(t.Customers,t.Opportunities))],['Pipeline',usd(t.Pipeline)],['Attributed revenue',usd(t.Revenue)],['Acquisition cost',usd(t.cac)],['Cost / opportunity',usd(t.cpo)],['Gross profit',c.margin?usd(t.profit):'—'],['Gross profit / customer',c.margin?usd(t.unit):'—'],['Net contribution',c.margin?usd(t.net):'—'],['Break-even visit → win',pc(t.breakEven)],['Marketing ROI',c.margin?pc(t.roi):'—']]
+}
+function performanceView(){
+ let t=totals(c),channels=[...new Set([...c.allocations.map(a=>a.channel),...c.results.map(r=>r.Channel)])],opts=channels.map(ch=>option(ch,ch,'')).join('')
+ const highlights=kpis(t).filter(([k],i)=>i===0||['Spend','Marketing ROI','Attributed revenue'].includes(k)&&!(k==='Attributed revenue'&&c.metric==='Revenue'))
+ const values=rows=>'<div class="kpis">'+rows.map(([k,v])=>'<div><small>'+esc(k)+'</small><strong>'+v+'</strong></div>').join('')+'</div>'
+ return (c.results.length?box('Results so far',values(highlights)+'<p>These sales were linked to the campaign. The data cannot show how many sales would have happened anyway.'+(c.margin?'':' Add gross margin in Plan to calculate ROI.')+'</p>'+fold('Funnel and financial details',values(kpis(t).slice(1).filter(([k])=>!highlights.some(([key])=>key===k))))):'')+
+ box('Recorded results','<p>Enter results manually or import a CSV using the template. Nothing syncs automatically. Open a channel to correct a row. Count each sale and cost once.</p>'+table(['Channel','Audience','Asset','Spend',c.metric,...(c.metric==='Revenue'?[]:['Revenue'])],c.results.map(r=>[edit('results',r,esc(r.Channel),'link'),esc(r.Segment),esc(r.Asset),usd(r.Spend),amount(c.metric,r[c.metric]),...(c.metric==='Revenue'?[]:[usd(r.Revenue)])])),csvTools('results'))+
+ fold('Budget and channel spend',box('Planned investment · '+usd(c.budget),bar(ratio(sum(c.allocations,'amount'),c.budget))+'<p>'+usd(c.budget-sum(c.allocations,'amount'))+' unallocated · '+usd(c.budget-t.Spend)+' left to spend</p>'+table(['Channel','Category','Plan'],c.allocations.map(a=>[edit('allocations',a,esc(a.channel),'link'),esc(a.category),usd(a.amount)])),edit('brief',null,'Budget settings')+add('allocations'))+
+ box('Channel spend','<p>Recorded spend / planned budget, in USD. Select a channel in the table above to edit its budget.</p>'+channels.map(ch=>{let plan=sum(c.allocations.filter(a=>a.channel===ch),'amount'),actual=sum(c.results.filter(r=>r.Channel===ch),'Spend');return '<div class="row"><b>'+esc(ch)+'</b><span>'+usd(actual)+' / '+usd(plan)+'</span></div>'+bar(ratio(actual,plan),actual>plan?'orange':'')}).join('')||empty('Add a budget allocation to track spend.')),!c.results.length||Math.abs(c.budget-sum(c.allocations,'amount'))>.005)+
+ (c.results.length?fold('What to investigate',diagnose(c).map(m=>'<p>'+esc(m)+'</p>').join('')):'')+
+ fold('Compare a budget transfer', box('Reallocate remaining spend',`<p>Compare planned and revised ${c.metric.toLowerCase()} at observed channel rates. Assumes constant returns. No historical data changes.</p><div class="form"><label>From<select id="from">${opts}</select></label><label>To<select id="to">${channels.map(ch=>option(ch,ch,channels[1])).join('')}</select></label><label>Transfer ($)<input type="number" min="0" id="transfer" value="100"></label></div><p id="scenario" aria-live="polite">Choose two funded channels and enter a transfer.</p>`,btn('Compare','simulate')))
+}
+function simulate(){
+ if(sum(c.allocations,'amount')>c.budget+.005){$('#scenario').textContent='Reduce planned costs by '+usd(sum(c.allocations,'amount')-c.budget)+' before comparing transfers.';return}
+ let a=$('#from').value,b=$('#to').value,n=+$('#transfer').value
+ const rate=ch=>{let r=c.results.filter(x=>x.Channel===ch);return [sum(c.allocations.filter(x=>x.channel===ch),'amount')-sum(r,'Spend'),ratio(sum(r,c.metric),sum(r,'Spend'))]}
+ let [x,p]=rate(a),[y,q]=rate(b),base=x*p+y*q
+ $('#scenario').textContent=a===b||n<=0||n>x||y<0||n>c.budget-sum(c.results,'Spend')?'Choose distinct channels within remaining funds. Source balance '+usd(x)+'.':p==null||q==null?'Both channels need recorded spend.':'Projected additional '+c.metric.toLowerCase()+' across these channels: '+base.toFixed(2)+' → '+(base+n*(q-p)).toFixed(2)+'. New remaining budgets: '+a+' '+usd(x-n)+', '+b+' '+usd(y+n)+'.'
+}
+function experiments(){
+ return box('Conversion tests','<p>Compare two versions with randomly assigned groups. The sample size assumes 80% power and a 95% confidence level. Wait until the planned end before drawing conclusions.</p>'+c.tests.map(e=>edit('tests',e,esc(experiment(e)),'line')).join(''),add('tests'))
+}
+function report(){
+ let t=totals(c)
+ return ['Objective — '+goal(),c.objective,'Budget — '+usd(c.budget)+' planned · '+usd(t.Spend)+' recorded · '+usd(c.budget-t.Spend)+' remaining','Strategy — '+(c.hypothesis||'Document the strategy.')+' '+(c.offer||''),'Execution — '+c.tasks.filter(t=>t.status==='Done').length+' of '+c.tasks.length+' tasks completed. '+issues(c).length+' outstanding checks.',c.results.length?'Commercial results — '+kpis(t).map(r=>r.join(': ')).join(' · '):'No results recorded.',...['Segment','Channel','Asset'].map(k=>k+' performance\n'+groups(c,k).map(([n,r])=>n+' · '+usd(r.Spend)+' spent · '+amount(c.metric,r[c.metric])+' '+c.metric.toLowerCase()+' · '+r.Opportunities+' opportunities').join('\n')),'Tests\n'+(c.tests.map(experiment).join('\n')||'No tests recorded.'),'Measurement limits — Reported revenue is attributed. Incremental revenue is unknown. '+(c.measure||'Counting rule missing.'),'Risks, hypotheses and recommended checks\n'+diagnose(c).join('\n'),'Execution gaps — '+(issues(c).map(item=>item[0]).join(' · ')||'No current flags.'),'Failures and verified causes — ','Lessons to carry forward — ',c.prior?'Previous review\n'+c.prior:''].filter(Boolean).join('\n\n')
+}
+function review(){
+ return box('Campaign review','<p>Generate a summary of the current plan and results, then add your own lessons. Edits save automatically. Regenerating replaces the text after confirmation.</p><textarea id="review" aria-label="Campaign review" rows="18" placeholder="Generate a review or write your own.">'+esc(c.review)+'</textarea>',btn('Generate review','generate','primary'))+box('Next campaign',table(['Decision','Action','Owner','Evidence'],c.decisions.map(d=>[pill(d.category),edit('decisions',d,esc(d.name),'link'),esc(d.owner),esc(d.notes)])),add('decisions'))+(c.prior?box('Previous learnings','<pre>'+esc(c.prior)+'</pre>'):'')
+}
+
+let all=[],archived=[],c,page=0,month=day().slice(0,7),list=false,saved=false,db,mode,timer,drag
+function notify(msg){clearTimeout(timer);$('#notice').textContent=msg;timer=setTimeout(()=>$('#notice').textContent='',4200)}
+async function init(){
+ try{
+ db=await new Promise((resolve,reject)=>{let req=indexedDB.open('signal-campaign-v1',1);req.onupgradeneeded=()=>req.result.createObjectStore('state');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+ let data=await new Promise((resolve,reject)=>{let req=db.transaction('state').objectStore('state').get('workspace');req.onsuccess=()=>resolve(req.result);req.onerror=()=>reject(req.error)})
+ if(data){archived=[...(data.archived||[]),...data.all.filter(legacyWebinar)];all=data.all.filter(x=>!legacyWebinar(x));c=all.find(x=>x.id===data.current);saved=true}
+ }catch{db=null;notify('Storage unavailable. Export a backup before leaving.')}
+ if(!c)c=all[0]||demo()
+ if(!all.length)all.push(c)
+ welcome()
+}
+function save(){
+ if(!db)return
+ try{
+ let tx=db.transaction('state','readwrite')
+ tx.objectStore('state').put({all,archived,current:c.id},'workspace')
+ tx.oncomplete=()=>{saved=true;if($('#sync'))$('#sync').textContent='✓ Saved locally'}
+ tx.onabort=failed
+ }catch{failed()}
+ function failed(){saved=false;notify('Save failed. Export JSON now.');if($('#sync'))$('#sync').textContent='Save failed'}
+}
+function refresh(){modal.close();save();render()}
+function openCampaign(x){window.scrollTo(0,0);list=false;if(!all.includes(x))all.unshift(x);c=x;page=0;month=(day()>=c.start&&day()<=c.end?day():c.start).slice(0,7);refresh()}
+function dialog(title,html){
+ modal.innerHTML=head(title,btn('✕','close','link','aria-label="Close"'))+html
+ if(!modal.open)modal.showModal()
+ modal.scrollTop=0
+}
+function editor(k,i='',defaults={}){
+ let r=k==='brief'?c:lookupSafe()||{type:Object.keys(playbooks)[0],start:day(),end:day(28),due:day(),priority:'Normal',concept:c.selected,campaign:c.name,...defaults}
+ function lookupSafe(){return Array.isArray(c[k])&&lookup(k,i)}
+ const choices={type:Object.keys(playbooks),metric:metrics,stage:['Awareness','Consideration','Decision','Retention'],priority:['Normal','High','Low'],approval:['Draft','Pending','Approved','Changes requested'],status:k==='assets'?['Planned','Scheduled','Executed']:statuses,category:k==='decisions'?['Continue','Stop','Improve','Investigate','Scale']:['Media','Creative production','Agency','Technology','Events','Partnerships','Internal resources','Contingency']}
+ const refs={segment:'segments',concept:'concepts',asset:'assets',depends:'tasks'}
+ const core={brief:['name','product','offer','objective','metric','target','measure','budget','start','end'],tasks:['name','owner','due','status','asset','depends','blocker'],assets:['name','channel','segment','cta','content','owner','due','approval','status'],segments:['name','icp','pain','behavior'],concepts:['name','promise','proof','approval'],results:['Channel','Segment','Asset','Spend',c.metric,'Revenue']}
+ const primary=core[k]||[]
+ const renderFields=entries=>entries.map(f=>{
+ let [key,label,type='text']=f.split('|'),v=r[key]??(type==='number'?0:''),ref=refs[key],opts=choices[key]
+ let required=label.endsWith('!')||['number','date'].includes(type)
+ return `<label class="${type==='area'?'wide':''}">${esc(label.replace('!',''))}${required?' *':''}${opts||ref?'<select name="'+key+'">'+(ref?option('','None',v)+c[ref].filter(x=>x.id!==i).map(x=>option(x.id,x.name,v)).join(''):opts.map(x=>option(x,x,v)).join(''))+'</select>':type==='area'?'<textarea name="'+key+'" rows="'+(key==='content'?8:3)+'">'+esc(v)+'</textarea>':'<input name="'+key+'" type="'+type+'" '+(required?'required ':'')+(type==='number'?'min="0" step="'+(['n1','n2','x1','x2','capacity'].includes(key)?1:'any')+'" ':'')+(key==='margin'?'max="100" ':'')+'value="'+esc(v)+'">'}</label>`
+ }).join('')
+ const visible=f=>!primary.length||primary.includes(f.split('|')[0])
+ const extras=fields[k].filter(f=>!visible(f))
+ const form=renderFields(fields[k].filter(visible).sort((a,b)=>primary.indexOf(a.split('|')[0])-primary.indexOf(b.split('|')[0])))+(extras.length?'<details class="wide fold"><summary>'+({brief:'Strategy, resources and campaign type',tasks:'Priority and notes',assets:'Format, purpose and creative direction',segments:'Buying process and exclusions',concepts:'Supporting messages and hypothesis',results:'Other funnel metrics'}[k])+'</summary><div class="form">'+renderFields(extras)+'</div></details>':'')
+ let title=({new:'New campaign',brief:'Campaign brief',utm:'Tracking link'})[k]||((i?'Edit ':'Add ')+names[k])
+ let hint=({brief:'Set a measurable goal, such as 20 paying customers. Describe how you will count them. Changing dates does not move existing deadlines.',tasks:'Choose a prerequisite only if this task must wait for another. Assigning an owner does not send a notification.',utm:'Paste a full web address. For an email newsletter, use newsletter as the source and email as the medium.',new:'Campaign type sets your suggested tasks and content. You can edit them later. Enter your budget in USD. Fields marked * are required.',results:'Add only results you have not already counted. Use USD for money and zero for unused fields.',accounts:'Use 0–5 scores for fit, intent and access. Value is the deal estimate in USD.',tests:'Use percentage points for the minimum effect. Enter zero observations to plan a test.'})[k]
+ const linked=k==='tasks'&&r.asset&&lookup('assets',r.asset)
+ const related=linked?'<div class="linked"><span>'+esc(linked.name)+' · '+esc(linked.approval)+'</span>'+btn('Open asset →','linked:'+linked.id+':'+i,'link')+'</div>':''
+ dialog(title,`${related}${hint?'<p class="hint">'+hint+'</p>':''}<form><div class="form">${form}</div><p id="error" role="alert"></p><div class="row">${i?btn('Remove','remove:'+k+':'+i,'danger'):'<span></span>'}<button class="primary">${k==='utm'?'Build link':k==='new'?'Create campaign':'Save changes'}</button></div></form>`)
+ 
+ modal.querySelector('form').oninput=()=>{modal.dataset.dirty='yes'}
+ modal.dataset.dirty=''
+ modal.querySelector('form').addEventListener('invalid',ev=>{let panel=ev.target.closest('details');if(panel)panel.open},true)
+ modal.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ try{
+ let data=Object.fromEntries(new FormData(e.target))
+ for(let el of e.target.elements)if(el.name){
+ data[el.name]=el.type==='number'?+el.value:el.value.trim()
+ if(el.required&&!el.value.trim())throw Error('Fill in all required fields.')
+ }
+ if(data.start>data.end)throw Error('End must follow start.')
+ if(k==='new')return openCampaign(campaign(data.name,data.type,data.start,data.end,data.budget))
+ if(k==='utm'){
+ let u=new URL(data.url)
+ if(!['http:','https:'].includes(u.protocol))throw Error('Use an HTTP or HTTPS address.')
+ for(let key of ['source','medium','campaign','content'])if(data[key])u.searchParams.set('utm_'+key,data[key].toLowerCase().replace(/\s+/g,'-'))
+ return dialog('Tracking link','<p>Copy this link into your email, ad or post to track where visitors came from.</p><textarea readonly rows="5">'+esc(u.href)+'</textarea>')
+ }
+ if(k==='tests'&&(!data.baseline||!data.mde||data.baseline+data.mde>=100||data.x1>data.n1||data.x2>data.n2))throw Error('Use a positive baseline and effect totalling under 100%. Conversions cannot exceed samples.')
+ if(k==='tasks'){
+ if(data.status==='Done'&&r.status!=='Done'){let reason=completionIssue(c,data);if(reason)throw Error(reason)}
+ if(i&&data.status!=='Done'&&c.tasks.some(t=>t.depends===i&&t.status==='Done')&&r.status==='Done')throw Error('Reopen completed dependent tasks first.')
+ let dep=data.depends,seen=new Set([i])
+ while(dep){if(seen.has(dep))throw Error('Circular dependency.');seen.add(dep);dep=lookup('tasks',dep)?.depends}
+ }
+ if(k==='accounts'||k==='results'){let keys=k==='accounts'?account:perf;data=rowObject(keys,keys.map(key=>data[key]));if(!uniqueRows([data],c[k].filter(x=>x.id!==i),keys).length)throw Error('This entry already exists. Edit the existing row instead.')}
+ if(k==='assets'&&i&&r.status==='Executed'&&data.status==='Executed'&&['content','cta','segment','channel'].some(key=>(r[key]||'')!==data[key]))throw Error('Keep the delivered version intact. Create a new asset for revised content or return this one to Planned.')
+ if(k==='assets'&&i&&r.approval==='Approved'&&data.approval==='Approved'&&['content','cta','segment','concept'].some(key=>(r[key]||'')!==data[key])&&data.status!=='Executed'){
+ data.approval='Pending';data.status='Planned';notify('Changed copy or audience needs a new approval.')
+ }
+ if(k==='assets'&&data.status!=='Planned'&&data.approval!=='Approved')throw Error('Approve this asset before scheduling or recording delivery.')
+ if(k==='assets'&&data.approval==='Approved'&&(!data.content||!data.cta||!data.owner||!data.segment))throw Error('Add copy, a call to action, an owner and an audience before approval.')
+ if(k==='brief'){
+ if(data.type===c.type&&data.metric!==c.metric&&data.target===c.target&&data.measure===c.measure&&c.target)throw Error('Update the target or counting rule for the new metric.')
+ if(data.type!==c.type){
+ let fresh=campaign(data.name,data.type,data.start,data.end,data.budget)
+ if(!confirm('Add the new workflow and assets alongside existing work? Existing items stay. A new default metric will reset its target and counting rule.'))return
+ c.tasks.push(...fresh.tasks);c.assets.push(...fresh.assets);c.allocations.push(...fresh.allocations.filter(row=>!c.allocations.some(old=>old.channel===row.channel)));if(data.metric===c.metric){data.metric=fresh.metric;if(data.metric!==c.metric){data.target=0;data.measure=''}}
+ }
+ 
+ Object.assign(c,data)
+ }else if(i)Object.assign(r,data,{id:i})
+ else c[k].push({...data,id:id()})
+ if(data.due&&page===5)month=data.due.slice(0,7)
+ refresh()
+ }catch(err){$('#error').textContent=err.message;$('#error').scrollIntoView({block:'center'})}
+ }
+}
+function download(name,body){
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([body],{type:'text/plain;charset=utf-8'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)
+}
+const csv=rows=>rows.map(row=>row.map(v=>'"'+String(v??'').replace(/^([=+@-])/,"'$1").replaceAll('"','""')+'"').join(',')).join('\r\n')
+function markdown(k){
+ let body=k==='review'?c.review||report():k==='brief'?fields.brief.map(f=>{let [key,l]=f.split('|');return '**'+l.replace('!','')+'** — '+(c[key]??'')}).join('\n\n'):c[k].map(r=>'## '+(r.name||r.Account)+'\n\n'+fields[k].map(f=>{let [key,l]=f.split('|'),ref={segment:'segments',asset:'assets',depends:'tasks',concept:'concepts'}[key];return l.replace('!','')+': '+(ref?lookup(ref,r[key])?.name||'—':r[key]??'')}).join('\n\n')).join('\n\n')
+ return '# '+c.name+(c.demo?' · SYNTHETIC DEMO':'')+' / '+k+'\n\n'+body
+}
+function exportData(k){
+ if(k==='json')return download('campaign.json',JSON.stringify({schema:'campaign-v1',campaign:c},null,2))
+ if(k==='print'){$('#paper').textContent=['brief','segments','assets','tasks','review','decisions'].map(markdown).join('\n\n');modal.close();return window.print()}
+ if(k==='calendar')return download('calendar.csv',csv([['Date','Kind','Name','Owner','Status'],...['tasks','assets'].flatMap(s=>c[s].map(r=>[r.due,s,r.name,r.owner,r.status])).sort((a,b)=>a[0].localeCompare(b[0]))]))
+ if(['results','accounts','tasks','allocations'].includes(k)){
+ let keys=fields[k].map(f=>f.split('|')[0])
+ return download(k+'.csv',csv([keys,...c[k].map(r=>keys.map(key=>['depends','asset'].includes(key)?lookup(key==='asset'?'assets':'tasks',r[key])?.name:r[key]))]))
+ }
+ download(k+'.md',markdown(k))
+}
+function restore(x){
+ if(x.schema!=='campaign-v1')return handoff(x)
+ const r=x.campaign,fail=()=>{throw Error('Invalid campaign backup.')}
+ if(!r||typeof r!=='object'||['measure','offer','review','prior'].some(key=>r[key]!=null&&typeof r[key]!=='string')||Object.entries(r).some(([key,v])=>!Object.hasOwn(names,key)&&key!=='source'&&!['string','number','boolean'].includes(typeof v))||!Object.hasOwn(playbooks,r.type)||!metrics.includes(r.metric)||typeof r.name!=='string'||!Number.isFinite(days(r.start,r.end))||r.start>r.end||!Number.isFinite(r.budget))fail()
+ for(let k in names){
+ if(!Array.isArray(r[k])||new Set(r[k].map(v=>v.id)).size!==r[k].length)fail()
+ for(let v of r[k]){
+ if(!v||!/^[a-zA-Z0-9-]+$/.test(v.id)||Object.values(v).some(z=>!['string','number','boolean'].includes(typeof z)))fail()
+ if(['assets','tasks'].includes(k)&&!Number.isFinite(Date.parse(v.due)))fail()
+ if(k==='tasks'&&!statuses.includes(v.status))fail()
+ if(k==='assets'&&['content','cta'].some(key=>v[key]!=null&&typeof v[key]!=='string'))fail()
+ if(k==='tests'&&(!(v.baseline>0&&v.mde>0&&v.baseline+v.mde<100)||v.x1>v.n1||v.x2>v.n2))fail()
+ if(['results','accounts'].includes(k)){let keys=k==='results'?perf:account;rowObject(keys,keys.map(key=>v[key]))}
+ }
+ }
+ return {...r,id:id(),name:r.name+' (restored)'}
+}
+$('#file').onchange=async e=>{
+ let file=e.target.files[0];e.target.value='';if(!file)return
+ try{
+ let text=await file.text()
+ if(mode==='json')openCampaign(updateSample(restore(JSON.parse(text))))
+ else{
+ let keys=mode==='results'?perf:account,parsed=readCSV(text,keys),rows=uniqueRows(parsed,c[mode],keys)
+ if(!rows.length)throw Error('All rows already exist. No data changed.')
+ if(!confirm((parsed.length-rows.length?'Skipping '+(parsed.length-rows.length)+' duplicate rows. ':'')+'Append '+rows.length+' rows to '+c.name+'? Only import non-overlapping observations.'))return
+ c[mode].push(...rows);refresh()
+ }
+ notify('Import complete')
+ }catch(err){dialog('Import failed','<p>'+esc(err.message)+'</p>')}
+}
+document.addEventListener('click',e=>{
+ const button=e.target.closest('[data-do]');if(!button)return
+ let [action,k,i]=button.dataset.do.split(':')
+ switch(action){
+ case 'home':welcome();break
+ case 'resume':openCampaign(all.find(x=>x.id===k));break
+ case 'saved':dialog('Your saved campaigns','<p>Open a campaign saved in this browser.</p>'+all.filter(x=>x!==all.find(y=>y.sampleVersion==='launch-1')).map(x=>btn(esc(x.name)+(x.demo?' (sample)':'')+' →','resume:'+x.id,'line')).join(''));break
+ case 'help':dialog('How it works','<h3>Explore the sample</h3><p>Open a fictional software launch. Try editing a task or comparing channel budgets.</p><h3>Create your own campaign</h3><p>Choose a campaign type, dates and budget. You’ll get suggested tasks and content to edit. Results start empty. Add your own figures manually or import a CSV.</p><h3>Keep your work</h3><p>Campaigns save in this browser. Export a JSON backup to move one to another device. The app does not send emails or publish ads.</p>'+btn('Got it','close','primary'));break
+ case 'linked':
+ if(modal.dataset.dirty&&!confirm('Discard unsaved task edits and open this asset?'))return
+ editor('assets',k);break
+ case 'budget':page=6;modal.close();render();{let panel=$('[data-section="Budget and channel spend"]');panel.open=true;panel.scrollIntoView({block:'start'})}break
+ case 'go':page=+k;modal.close();render();window.scrollTo(0,0);break
+ case 'new':editor('new');break
+ case 'edit':editor(k,i);break
+ case 'lane':editor('tasks','',{status:statuses[+k]});break
+ case 'close':if(!modal.querySelector('form')||!modal.dataset.dirty||confirm('Discard unsaved changes?'))modal.close();break
+ case 'remove':
+ if(['tasks','assets','segments','concepts'].includes(k)&&[...c.tasks,...c.assets].some(r=>[r.depends,r.asset,r.segment,r.concept].includes(i))){$('#error').textContent='Unlink this item from tasks or assets first.';return}
+ if(confirm('Remove this '+names[k]+'?')){c[k]=c[k].filter(x=>x.id!==i);if(c.selected===i)c.selected='';refresh()}break
+ case 'select':c.selected=k;refresh();break
+ case 'flags':{
+ const groups=new Map()
+ for(let item of issues(c)){let key=({tasks:'Tasks',assets:'Content',concepts:'Content',allocations:'Budget'})[item[1]]||'Plan';if(!groups.has(key))groups.set(key,[]);groups.get(key).push(item)}
+ dialog('Campaign checklist','<p>Choose an item to fix it. These checks cover missing details, approvals, dates and budget. Nothing is published automatically.</p>'+[...groups].map(([key,rows])=>rows.length>2?fold(key+' · '+rows.length,rows.map(issueAction).join('')):'<h3>'+key+'</h3>'+rows.map(issueAction).join('')).join('')||empty('No issues detected by the current checks.'));break}
+ case 'toggle':list=!list;render();break
+ case 'date':page=5;month=k.slice(0,7);render();dialog(fmt(k),c.tasks.filter(t=>t.due===k).map(t=>edit('tasks',t,esc(t.name),'line')).join('')+btn('＋ Add task','addDate:'+k,'primary'));break
+ case 'addDate':editor('tasks','',{due:k});break
+ case 'month':month=(+k?day(+k>0?31:-1,month+'-01'):day()).slice(0,7);render();break
+ case 'simulate':simulate();break
+ case 'generate':if(!c.review||confirm('Replace this review with a new snapshot?')){c.review=report();refresh()}break
+ case 'duplicate':dialog('Duplicate campaign','<p>Keep a complete snapshot or carry the plan and learnings into a fresh run. Both retain the campaign dates and demo label.</p>'+btn('Full copy','copy:all')+btn('Fresh run','copy:fresh','primary'));break
+ case 'copy':{
+ let x=structuredClone(c);x.name+=' (copy)';x.id=id()
+ if(k==='fresh'){x.prior=x.review||report();x.review='';x.results=[];x.tests=[];x.tasks.forEach(t=>t.status='Planned');x.assets.forEach(a=>{a.status='Planned';a.approval='Draft'})}
+ openCampaign(x);break}
+ case 'template':download(k+'.csv',csv([k==='accounts'?account:perf])+'\r\n');break
+ case 'import':
+ if(!k)return dialog('Import & restore','<p>Load a GTM handoff, a GTM Strategy Simulator project or a full campaign backup as a new workspace.</p>'+btn('Choose JSON','import:json','primary')+'<p>Import account and performance CSVs from Audience and Performance.</p>'+btn('View sample launch','demo')+archived.map((x,i)=>btn('Download previous sample backup ↓','archive:'+i,'line')).join(''))
+ mode=k;$('#file').accept=k==='json'?'.json':'.csv';$('#file').click();break
+ case 'archive':download('previous-sample.json',JSON.stringify({schema:'campaign-v1',campaign:archived[k]},null,2));break
+ case 'demo':openCampaign(all.find(x=>x.sampleVersion==='launch-1')||demo());break
+ case 'export':dialog('Export campaign','<p>Choose JSON to reopen this campaign later, PDF to share a report, CSV for spreadsheets or Markdown for editable text.</p>'+Object.entries({json:'Complete backup · JSON',print:'Campaign report · Print / PDF',brief:'Campaign brief · Markdown',assets:'Asset copy · Markdown',calendar:'Calendar · CSV',tasks:'Tasks · CSV',allocations:'Budget · CSV',accounts:'Accounts · CSV',results:'Performance · CSV',review:'Retrospective · Markdown',decisions:'Decisions · Markdown'}).map(([key,label])=>btn(label+' ↓','out:'+key,'line')).join(''));break
+ case 'out':exportData(k);break
+ }
+})
+function moveTask(t,status){
+ const reason=status==='Done'?completionIssue(c,t):t.status==='Done'&&c.tasks.some(x=>x.depends===t.id&&x.status==='Done')?'Reopen completed dependent tasks first.':''
+ if(reason){render();notify(reason);return}
+ t.status=status;refresh()
+}
+modal.oncancel=e=>{if(modal.querySelector('form')&&modal.dataset.dirty&&!confirm('Discard unsaved changes?'))e.preventDefault()}
+document.onchange=e=>{
+ let el=e.target
+ if(el.id==='mobilePage'){page=+el.value;render();window.scrollTo(0,0)}
+ if(el.id==='switch')openCampaign(all.find(x=>x.id===el.value))
+ if(el.dataset.move)moveTask(lookup('tasks',el.dataset.move),el.value)
+}
+document.oninput=e=>{if(e.target.id==='review'){c.review=e.target.value;save()}}
+document.ondragstart=e=>{drag=e.target.closest('[data-drag]')?.dataset.drag;if(drag)e.dataTransfer.setData('text/plain',drag)}
+document.ondragover=e=>{if(drag&&e.target.closest('[data-lane],[data-drop]'))e.preventDefault()}
+document.ondrop=e=>{
+ let el=e.target.closest('[data-lane],[data-drop]');if(!el||!drag)return;e.preventDefault()
+ let t=lookup('tasks',drag);drag=null;if(el.dataset.drop){t.due=el.dataset.drop;refresh()}else moveTask(t,statuses[+el.dataset.lane])
+}
+document.ondragend=()=>drag=null
+init()
+</script></body></html>
